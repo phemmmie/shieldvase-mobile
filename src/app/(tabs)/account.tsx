@@ -163,6 +163,19 @@ export default function AccountScreen() {
         </View>
       )}
 
+      {userType === 'business_developer' && (
+        <View style={styles.card}>
+          <Row icon="briefcase-outline" label="BizDev Dashboard" onPress={() => router.push('/business-developer' as any)} />
+          <Row icon="people-outline" label="My Vendors" onPress={() => router.push('/business-developer/vendors' as any)} />
+          <Row icon="cart-outline" label="Order Management" onPress={() => router.push('/business-developer/orders' as any)} />
+          <Row icon="cube-outline" label="Products" onPress={() => router.push('/business-developer/products' as any)} />
+          <Row icon="bus-outline" label="Logistics Partners" onPress={() => router.push('/business-developer/logistics' as any)} />
+          <Row icon="clipboard-outline" label="Verifications" onPress={() => router.push('/business-developer/verifications' as any)} />
+          <Row icon="bar-chart-outline" label="Analytics" onPress={() => router.push('/business-developer/analytics' as any)} />
+          <Row icon="settings-outline" label="Settings" onPress={() => router.push('/business-developer/settings' as any)} />
+        </View>
+      )}
+
       <View style={styles.card}>
         <Row icon="notifications-outline" label="Notifications" onPress={() => router.push('/notifications')} />
         <Row icon="location-outline" label="Delivery addresses" onPress={() => router.push('/addresses')} />
