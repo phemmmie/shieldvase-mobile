@@ -8,6 +8,57 @@ import { ScreenColumn } from '@/components/Responsive';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { formatNaira } from '@/utils/money';
 
+// Web parity: TrackOrdersContent status mapping, steps, and next-step hints.
+type TrackStatus = 'pending' | 'processing' | 'packed' | 'shipped' | 'in_transit' | 'delivered' | 'issue';
+
+const mapOrderStatus = (status: string): TrackStatus => {
+  switch ((status || '').toLowerCase()) {
+    case 'pending':
+    case 'confirmed':
+      return 'pending';
+    case 'processing':
+      return 'processing';
+    case 'packed':
+      return 'packed';
+    case 'shipped':
+      return 'shipped';
+    case 'in_transit':
+      return 'in_transit';
+    case 'delivered':
+    case 'completed':
+      return 'delivered';
+    default:
+      return 'issue';
+  }
+};
+
+const STATUS_STEPS: { key: TrackStatus; label: string; icon: keyof typeof Ionicons.glyphMap }[] = [
+  { key: 'pending', label: 'Placed', icon: 'time-outline' },
+  { key: 'processing', label: 'Processing', icon: 'cube-outline' },
+  { key: 'packed', label: 'Packed', icon: 'cube-outline' },
+  { key: 'shipped', label: 'Dispatched', icon: 'car-outline' },
+  { key: 'in_transit', label: 'In Transit', icon: 'car-outline' },
+  { key: 'delivered', label: 'Delivered', icon: 'location-outline' },
+];
+
+const NEXT_STEP_HINTS: Record<TrackStatus, string> = {
+  pending: 'Payment and order confirmation are being processed. The vendor will begin fulfilment once payment is confirmed.',
+  processing: 'The vendor is preparing your order.',
+  packed: 'Your order is packed and waiting for dispatch.',
+  shipped: 'Your order has been dispatched and is on its way.',
+  in_transit: 'Your order is in transit to your delivery address.',
+  delivered: 'This order has been delivered.',
+  issue: 'This order needs attention — check the timeline below or contact support.',
+};
+
+const trackStatusLabel = (status: TrackStatus, rawStatus: string) =>
+  rawStatus === 'cancelled' || rawStatus === 'canceled' ? 'cancelled' :
+  rawStatus === 'refunded' ? 'refunded' :
+  rawStatus === 'returned' ? 'returned' :
+  status === 'shipped' ? 'dispatched' :
+  status === 'in_transit' ? 'in transit' :
+  status;
+
 export default function OrderDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const order = useOrder(id);
@@ -20,6 +71,10 @@ export default function OrderDetailScreen() {
 
   const o: any = order.data;
   const orderNo = o.order_number || o.purchase_order_id || o.id;
+  const trackStatus = mapOrderStatus(o.status ?? '');
+  const stepIndex = STATUS_STEPS.findIndex((s) => s.key === trackStatus);
+  const deliveryFee = o.delivery_fee ?? o.shipping_cost;
+  const hasTrackingDetails = !!(o.tracking_number || o.carrier);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -70,6 +125,48 @@ export default function OrderDetailScreen() {
         </View>
       </View>
 
+      {/* Tracking — web TrackOrdersContent progress/issue card + hints */}
+      <Text style={styles.section}>Tracking</Text>
+      {trackStatus === 'issue' ? (
+        <View style={styles.issueCard}>
+          <Ionicons name="warning-outline" size={16} color={colors.destructive} />
+          <Text style={styles.issueText}>
+            This order was {trackStatusLabel(trackStatus, o.status ?? '')}.
+          </Text>
+        </View>
+      ) : (
+        <View style={styles.card}>
+          <View style={styles.stepRow}>
+            {STATUS_STEPS.map((step, i) => {
+              const done = i <= stepIndex;
+              return (
+                <View key={step.key} style={styles.stepItem}>
+                  <View
+                    style={[
+                      styles.stepDot,
+                      done && styles.stepDotDone,
+                      i === stepIndex && trackStatus !== 'delivered' && styles.stepDotCurrent,
+                    ]}
+                  >
+                    <Ionicons
+                      name={done && i === STATUS_STEPS.length - 1 ? 'checkmark-circle' : step.icon}
+                      size={16}
+                      color={done ? colors.textOnPrimary : colors.textFaint}
+                    />
+                  </View>
+                  <Text style={[styles.stepLabel, done && styles.stepLabelDone]} numberOfLines={2}>
+                    {step.label}
+                  </Text>
+                </View>
+              );
+            })}
+          </View>
+        </View>
+      )}
+      <View style={styles.hintCard}>
+        <Text style={styles.hintText}>{NEXT_STEP_HINTS[trackStatus]}</Text>
+      </View>
+
       <Text style={styles.section}>Items</Text>
       {items.isLoading ? (
         <LoadingState label="Loading items…" />
@@ -92,16 +189,72 @@ export default function OrderDetailScreen() {
         ))
       )}
 
-      {!!o.delivery_details && (
+      {(!!o.delivery_details || hasTrackingDetails || deliveryFee != null) && (
         <>
-          <Text style={styles.section}>Delivery</Text>
+          <Text style={styles.section}>Delivery Details</Text>
           <View style={styles.card}>
-            <Text style={styles.bodyText}>
-              {o.delivery_details.address}
-              {'\n'}
-              {o.delivery_details.city}, {o.delivery_details.state}
-              {o.delivery_details.phone ? `\n${o.delivery_details.phone}` : ''}
-            </Text>
+            {!!o.delivery_details && (
+              <>
+                <Text style={styles.deliveryLabel}>Destination</Text>
+                <Text style={styles.bodyText}>
+                  {o.delivery_details.address}
+                  {'\n'}
+                  {o.delivery_details.city}, {o.delivery_details.state}
+                  {o.delivery_details.phone ? `\n${o.delivery_details.phone}` : ''}
+                </Text>
+              </>
+            )}
+            {deliveryFee != null && (
+              <View style={styles.deliveryRow}>
+                <Text style={styles.deliveryLabel}>Delivery fee</Text>
+                <Text style={styles.value}>{formatNaira(deliveryFee)}</Text>
+              </View>
+            )}
+            {!!o.tracking_number && (
+              <View style={styles.deliveryRow}>
+                <Text style={styles.deliveryLabel}>Tracking number</Text>
+                <Text style={[styles.value, { fontFamily: 'monospace' as any }]}>
+                  {o.tracking_number}
+                </Text>
+              </View>
+            )}
+            {!!o.carrier && (
+              <View style={styles.deliveryRow}>
+                <Text style={styles.deliveryLabel}>Carrier</Text>
+                <Text style={styles.value}>{o.carrier}</Text>
+              </View>
+            )}
+            {!!o.shipping_method && (
+              <View style={styles.deliveryRow}>
+                <Text style={styles.deliveryLabel}>Shipping method</Text>
+                <Text style={[styles.value, { textTransform: 'capitalize' }]}>
+                  {o.shipping_method}
+                </Text>
+              </View>
+            )}
+            {!!o.estimated_delivery_date && (
+              <View style={styles.deliveryRow}>
+                <Text style={styles.deliveryLabel}>Estimated delivery</Text>
+                <Text style={styles.value}>
+                  {new Date(o.estimated_delivery_date).toLocaleDateString()}
+                </Text>
+              </View>
+            )}
+            {trackStatus === 'delivered' && (o.completed_at || o.updated_at) && (
+              <View style={styles.deliveryRow}>
+                <Text style={styles.deliveryLabel}>Delivered on</Text>
+                <Text style={styles.value}>
+                  {new Date(o.completed_at || o.updated_at).toLocaleDateString()}
+                </Text>
+              </View>
+            )}
+            {/* Web parity: fallback note when vendor hasn't shared tracking yet */}
+            {!hasTrackingDetails && (
+              <Text style={styles.deliveryNote}>
+                The vendor hasn&apos;t shared tracking details yet. They&apos;ll appear here once
+                the order is dispatched.
+              </Text>
+            )}
           </View>
         </>
       )}
@@ -186,6 +339,46 @@ const styles = StyleSheet.create({
   },
   escrowDotDone: { backgroundColor: colors.secondary, borderColor: colors.secondary },
   escrowStep: { ...typography.caption, color: colors.text, flex: 1 },
+  stepRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  stepItem: { alignItems: 'center', flex: 1 },
+  stepDot: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    backgroundColor: colors.surfaceAlt,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stepDotDone: { backgroundColor: colors.primary },
+  stepDotCurrent: { borderWidth: 2, borderColor: 'rgba(0,85,150,0.35)' },
+  stepLabel: { fontSize: 10, color: colors.textMuted, marginTop: 6, textAlign: 'center' },
+  stepLabelDone: { color: colors.text, fontWeight: '600' },
+  issueCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    backgroundColor: '#FEF2F2',
+    borderWidth: 1,
+    borderColor: '#FECACA',
+    borderRadius: radius.md,
+    padding: spacing.md,
+  },
+  issueText: { ...typography.caption, color: '#991B1B', flex: 1 },
+  hintCard: {
+    backgroundColor: colors.surfaceAlt,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+  },
+  hintText: { ...typography.caption, color: colors.textMuted },
+  deliveryRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: spacing.sm,
+  },
+  deliveryLabel: { ...typography.caption, color: colors.textMuted },
+  deliveryNote: { ...typography.micro, color: colors.textMuted, marginTop: spacing.md },
   escrowTag: { ...typography.micro, color: colors.secondary },
   row: {
     flexDirection: 'row',

@@ -32,10 +32,10 @@ export function DealsBanner() {
           onPress={() => router.push({ pathname: '/deals', params: { segment: 'group' } } as any)}
         >
           <View style={styles.cardHead}>
-            <View style={[styles.iconWrap, { backgroundColor: 'rgba(0,85,150,0.08)' }]}>
+            <View style={[styles.iconWrap, { backgroundColor: 'rgba(228,45,64,0.08)' }]}>
               <Ionicons name="people" size={14} color={colors.primary} />
             </View>
-            <View style={[styles.tag, { backgroundColor: 'rgba(0,85,150,0.12)' }]}>
+            <View style={[styles.tag, { backgroundColor: 'rgba(228,45,64,0.12)' }]}>
               <Text style={[styles.tagText, { color: colors.primary }]}>Save More</Text>
             </View>
           </View>
@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
   wrap: {
     backgroundColor: colors.surface,
     borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,85,150,0.15)',
+    borderBottomColor: 'rgba(228,45,64,0.15)',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
@@ -85,7 +85,7 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(255,255,255,0.8)',
     borderWidth: 1,
-    borderColor: 'rgba(0,85,150,0.15)',
+    borderColor: 'rgba(228,45,64,0.15)',
     borderRadius: radius.md,
     padding: spacing.sm,
   },
