@@ -14,6 +14,7 @@ import {
   MarketplaceSectionHeader,
 } from '../MarketplaceControls';
 import { useMarketplacePage } from '../marketplaceApi';
+import { DealsBanner } from './DealsBanner';
 
 const NAVY = '#052947';
 const CYAN = '#33C3F0';
@@ -60,6 +61,9 @@ export function ChemicalsMarketplace({ initialSearch = '' }: { initialSearch?: s
 
   return (
     <ScrollView ref={scrollRef} style={styles.screen} showsVerticalScrollIndicator={false}>
+      {/* Web parity: DealsNotificationBanner sits under the header */}
+      <DealsBanner />
+
       {/* Hero — navy→cyan gradient, flask icon, two CTAs (web parity) */}
       <LinearGradient colors={[NAVY, ACCENT]} style={styles.hero}>
         <Ionicons name="flask-outline" size={48} color={CYAN} style={{ marginBottom: spacing.md }} />

@@ -36,6 +36,7 @@ const toMarketplaceProduct = (l: VendorListing): MarketplaceProduct => ({
   brands: [],
   cheapest_vendor_product_id: l.id,
   cheapest_vendor_id: null,
+  dispatch_window: null,
 });
 
 export default function StorefrontScreen() {

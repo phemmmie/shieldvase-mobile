@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
@@ -7,12 +7,19 @@ import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { formatNaira } from '@/utils/money';
 import { buildProductParam } from '@/utils/productUrl';
 import { useCart } from '@/features/cart/CartContext';
+import { useAuth } from '@/features/auth/AuthContext';
+import { useWishlistToggle } from '@/features/wishlist/queries';
+import { useProductDeals, useUserPriceLockStatus } from '@/features/deals/queries';
+import { useVariantAxisCategories } from './queries';
 import type { MarketplaceProduct } from './marketplaceApi';
+
+const PRICE_LOCK_BADGE = require('../../../assets/pricelock-badge.jpg');
 
 /**
  * Mobile port of the web marketplace/MarketplaceProductCard — white image
- * area (contain), stock badge, "From ₦X /unit", supplier count, location
- * line, eye + add-to-cart actions.
+ * area (contain), deal overlays (Group Buy / Price Lock badges deep-link to
+ * the join screens instead of web's modals), stock badge, "From ₦X /unit",
+ * supplier count, location + dispatch lines, eye / wishlist / cart actions.
  */
 export function MarketplaceCard({
   product,
@@ -22,14 +29,47 @@ export function MarketplaceCard({
   accent?: string;
 }) {
   const router = useRouter();
+  const { session } = useAuth();
   const { addToCart } = useCart();
+  const wishlist = useWishlistToggle(session?.user.id);
   const [adding, setAdding] = useState(false);
   const img = product.images[0];
   const canBuy = !!product.cheapest_vendor_product_id && product.display_price != null;
 
+  const deals = useProductDeals(product.id);
+  const groupBuy = deals.data?.groupBuys?.[0];
+  const priceLock = deals.data?.priceLocks?.[0];
+  const priceLockIds = useMemo(
+    () => (deals.data?.priceLocks ?? []).map((pl: any) => pl.id),
+    [deals.data?.priceLocks],
+  );
+  const priceLockStatuses = useUserPriceLockStatus(session?.user.id, priceLockIds);
+  const priceLockStatus = priceLock ? priceLockStatuses.data?.[priceLock.id] ?? 'not_joined' : 'not_joined';
+
+  // Web parity: spec-sensitive products (variant-axis categories) defer the
+  // cart button to the detail page so the buyer picks options first.
+  const { data: axisMap } = useVariantAxisCategories();
+  const optionLabels: string[] = useMemo(() => {
+    const map = axisMap?.byCategoryId || {};
+    const ids = [product.subcategory_id, product.category_id].filter(Boolean) as string[];
+    for (const id of ids) {
+      if (map[id]?.length) return map[id];
+    }
+    return [];
+  }, [axisMap, product.subcategory_id, product.category_id]);
+  const requiresOptions = optionLabels.length > 0;
+
   const openProduct = () => router.push(`/product/${buildProductParam(product)}` as any);
 
   const add = async () => {
+    if (requiresOptions) {
+      Alert.alert(
+        'Choose options to continue',
+        `${product.name} needs: ${optionLabels.join(', ')}`,
+      );
+      openProduct();
+      return;
+    }
     if (!canBuy || adding) return;
     setAdding(true);
     const ok = await addToCart({
@@ -45,6 +85,18 @@ export function MarketplaceCard({
     if (ok) Alert.alert('Added to cart', product.name);
   };
 
+  const toggleWishlist = () => {
+    wishlist.toggle.mutate(
+      { productId: product.id, vendorProductId: null, productType: 'individual' },
+      {
+        onError: () =>
+          Alert.alert('Save failed', 'Sign in to save products to your list.'),
+      },
+    );
+  };
+
+  const saved = wishlist.isSaved(product.id, null);
+
   return (
     <View style={styles.card}>
       <Pressable onPress={openProduct} style={({ pressed }) => pressed && { opacity: 0.85 }}>
@@ -54,6 +106,54 @@ export function MarketplaceCard({
           ) : (
             <View style={[styles.img, styles.imgFallback]}>
               <Ionicons name="cube-outline" size={30} color={colors.textFaint} />
+            </View>
+          )}
+
+          {/* Deal overlays — top left, deep-link to join flows (web parity) */}
+          {(groupBuy || priceLock) && (
+            <View style={styles.dealBadges}>
+              {groupBuy && (
+                <Pressable
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    router.push(`/deals/join/group-buy/${groupBuy.id}` as any);
+                  }}
+                  style={styles.groupBuyBadge}
+                  accessibilityLabel="Join Group Buy"
+                >
+                  <Ionicons name="people" size={10} color="#FFFFFF" />
+                  <Text style={styles.groupBuyText}>Group Buy</Text>
+                </Pressable>
+              )}
+              {priceLock && (
+                <Pressable
+                  onPress={(e) => {
+                    e.stopPropagation();
+                    router.push(`/deals/join/price-lock/${priceLock.id}` as any);
+                  }}
+                  accessibilityLabel={
+                    priceLockStatus === 'fully_paid'
+                      ? 'Price Locked'
+                      : priceLockStatus === 'pending' || priceLockStatus === 'deposit_paid'
+                        ? 'Resume Payment'
+                        : 'Lock This Price'
+                  }
+                >
+                  <View>
+                    <Image source={PRICE_LOCK_BADGE} style={styles.lockBadgeImg} contentFit="cover" />
+                    {priceLockStatus === 'fully_paid' && (
+                      <View style={[styles.lockOverlay, { backgroundColor: 'rgba(0,80,40,0.55)' }]}>
+                        <Ionicons name="checkmark-circle" size={18} color="#FFFFFF" />
+                      </View>
+                    )}
+                    {(priceLockStatus === 'pending' || priceLockStatus === 'deposit_paid') && (
+                      <View style={[styles.lockOverlay, { backgroundColor: 'rgba(146,90,10,0.5)' }]}>
+                        <Ionicons name="time" size={18} color="#FFFFFF" />
+                      </View>
+                    )}
+                  </View>
+                </Pressable>
+              )}
             </View>
           )}
         </View>
@@ -99,6 +199,14 @@ export function MarketplaceCard({
               </Text>
             </View>
           )}
+          {product.dispatch_window && (
+            <View style={styles.cityRow}>
+              <Ionicons name="car-outline" size={12} color={colors.textMuted} />
+              <Text numberOfLines={1} style={styles.cityText}>
+                Supplier dispatch: {product.dispatch_window.label}
+              </Text>
+            </View>
+          )}
         </View>
       </Pressable>
       <View style={styles.actions}>
@@ -115,12 +223,24 @@ export function MarketplaceCard({
           <Ionicons name="eye-outline" size={17} color={accent} />
         </Pressable>
         <Pressable
+          onPress={toggleWishlist}
+          style={({ pressed }) => [
+            styles.actionBtn,
+            styles.actionOutline,
+            { borderColor: accent },
+            pressed && { opacity: 0.7 },
+          ]}
+          accessibilityLabel={saved ? 'Remove from saved' : 'Save product'}
+        >
+          <Ionicons name={saved ? 'heart' : 'heart-outline'} size={17} color={accent} />
+        </Pressable>
+        <Pressable
           onPress={add}
-          disabled={!canBuy || adding}
+          disabled={(!canBuy && !requiresOptions) || adding}
           style={({ pressed }) => [
             styles.actionBtn,
             styles.actionFill,
-            { backgroundColor: canBuy ? accent : colors.border },
+            { backgroundColor: canBuy || requiresOptions ? accent : colors.border },
             pressed && { opacity: 0.85 },
           ]}
           accessibilityLabel="Add to cart"
@@ -153,6 +273,28 @@ const styles = StyleSheet.create({
   },
   img: { width: '100%', height: '100%' },
   imgFallback: { alignItems: 'center', justifyContent: 'center' },
+  dealBadges: { position: 'absolute', top: 6, left: 6, gap: 6 },
+  groupBuyBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 3,
+    backgroundColor: colors.primary,
+    borderRadius: radius.sm,
+    paddingHorizontal: 6,
+    paddingVertical: 3,
+  },
+  groupBuyText: { fontSize: 10, fontWeight: '700', color: '#FFFFFF' },
+  lockBadgeImg: { width: 64, height: 44, borderRadius: radius.sm },
+  lockOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   body: { padding: spacing.sm, paddingBottom: spacing.xs, flex: 1 },
   nameRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
   name: { ...typography.caption, color: colors.text, fontWeight: '600', flex: 1, minHeight: 34 },

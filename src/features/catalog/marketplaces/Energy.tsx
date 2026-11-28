@@ -16,6 +16,7 @@ import {
 } from '../MarketplaceControls';
 import { useMarketplacePage } from '../marketplaceApi';
 import { MARKETPLACE_IMAGES } from './shared';
+import { DealsBanner } from './DealsBanner';
 
 const NAVY = '#1A2F4B';
 const NAVY2 = '#0D4C7B';
@@ -84,6 +85,9 @@ export function EnergyMarketplace({ initialSearch = '' }: { initialSearch?: stri
 
   return (
     <ScrollView ref={scrollRef} style={styles.screen} showsVerticalScrollIndicator={false}>
+      {/* Web parity: DealsNotificationBanner sits under the header */}
+      <DealsBanner />
+
       <ScreenColumn>
         {/* Hero — navy gradient card, text + image (web parity) */}
         <View style={styles.heroCard}>

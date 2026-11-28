@@ -1,5 +1,25 @@
-// Port of web src/utils/distribution.ts — only the formatter used by
-// /order-success (getDispatchWindow stays web-side until a screen needs it).
+// Port of web src/utils/distribution.ts — dispatch-window helpers used by
+// /order-success and marketplace cards.
+
+export interface DispatchWindow {
+  minDays: number;
+  maxDays: number;
+  label: string;
+}
+
+export interface DeliverySource {
+  leadTimeDays?: unknown;
+  lead_time_days?: unknown;
+  availableLocations?: unknown;
+  available_locations?: unknown;
+}
+
+const normalizeLeadTime = (source: DeliverySource): number | null => {
+  const raw = source?.leadTimeDays ?? source?.lead_time_days;
+  if (raw === null || raw === undefined || raw === '') return null;
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? Math.round(value) : null;
+};
 
 export const formatDispatchRange = (
   minDays?: number | null,
@@ -18,4 +38,21 @@ export const formatDispatchRange = (
   return normalizedMin === normalizedMax
     ? `Up to ${plural(normalizedMax)}`
     : `${plural(normalizedMin)}–${plural(normalizedMax)}`;
+};
+
+export const getDispatchWindow = (sources: DeliverySource[] | null | undefined): DispatchWindow | null => {
+  const days = (sources || [])
+    .map(normalizeLeadTime)
+    .filter((day): day is number => day !== null);
+
+  if (days.length === 0) return null;
+
+  const minDays = Math.min(...days);
+  const maxDays = Math.max(...days);
+
+  return {
+    minDays,
+    maxDays,
+    label: formatDispatchRange(minDays, maxDays) || `${maxDays} days`,
+  };
 };

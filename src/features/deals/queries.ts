@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/api/supabase';
 import {
   fetchActiveGroupBuys,
   fetchActivePriceLocks,
@@ -100,4 +101,37 @@ export const useDealPaymentState = (
     enabled: !!dealType && !!participantId && enabled,
     refetchInterval: 3000,
     refetchIntervalInBackground: false,
+  });
+
+export type PriceLockUserStatus = 'not_joined' | 'pending' | 'deposit_paid' | 'fully_paid';
+
+// Port of web hooks/useUserPriceLockStatus — maps a buyer's participation
+// rows into a per-lock status used by card badges ("Locked"/"Resume Payment").
+export const useUserPriceLockStatus = (
+  userId: string | undefined,
+  priceLockIds: string[],
+) =>
+  useQuery({
+    queryKey: ['user-price-lock-status', userId, priceLockIds],
+    enabled: !!userId && priceLockIds.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('price_lock_participants')
+        .select('price_lock_id, status, payment_status')
+        .eq('sme_id', userId!)
+        .in('price_lock_id', priceLockIds);
+      if (error) throw error;
+
+      const statusMap: Record<string, PriceLockUserStatus> = {};
+      for (const p of data ?? []) {
+        if ((p.status === 'active' || p.status === 'used') && p.payment_status === 'fully_paid') {
+          statusMap[p.price_lock_id] = 'fully_paid';
+        } else if (p.payment_status === 'deposit_paid') {
+          statusMap[p.price_lock_id] = 'deposit_paid';
+        } else {
+          statusMap[p.price_lock_id] = 'pending';
+        }
+      }
+      return statusMap;
+    },
   });

@@ -16,6 +16,7 @@ import {
 } from '../MarketplaceControls';
 import { useMarketplacePage } from '../marketplaceApi';
 import { MARKETPLACE_IMAGES } from './shared';
+import { DealsBanner } from './DealsBanner';
 
 const GREEN = '#006838';
 const GREEN2 = '#4CAF50';
@@ -85,6 +86,9 @@ export function AgricultureMarketplace({ initialSearch = '' }: { initialSearch?:
 
   return (
     <ScrollView ref={scrollRef} style={styles.screen} showsVerticalScrollIndicator={false}>
+      {/* Web parity: DealsNotificationBanner sits under the header */}
+      <DealsBanner />
+
       <ScreenColumn>
         {/* Hero — green gradient card (web parity) */}
         <View style={styles.heroCard}>

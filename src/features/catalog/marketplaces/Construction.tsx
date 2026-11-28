@@ -13,6 +13,8 @@ import {
 } from '../MarketplaceControls';
 import { useMarketplacePage } from '../marketplaceApi';
 import { MARKETPLACE_IMAGES } from './shared';
+import { DealsBanner } from './DealsBanner';
+import { CrossCategorySearch } from './CrossCategorySearch';
 
 const ACCENT = '#FFB400';
 const CARD_ACCENT = colors.primary;
@@ -29,6 +31,9 @@ export function ConstructionMarketplace({ initialSearch = '' }: { initialSearch?
       style={styles.screen}
       showsVerticalScrollIndicator={false}
     >
+      {/* Web parity: DealsNotificationBanner sits under the header */}
+      <DealsBanner />
+
       {/* Hero — full-bleed image + black/50 overlay, gold CTA (web parity) */}
       <View style={styles.hero}>
         <Image
@@ -104,6 +109,10 @@ export function ConstructionMarketplace({ initialSearch = '' }: { initialSearch?
           emptyTitle="No products found matching your criteria."
           emptyHint="Try adjusting your filters or search query"
         />
+        {/* Web parity: CrossCategorySearch renders inside the empty state */}
+        {!page.query.isLoading && !page.query.isError && page.filtered.length === 0 && page.search ? (
+          <CrossCategorySearch searchTerm={page.search} currentCategory="construction" />
+        ) : null}
       </ScreenColumn>
     </ScrollView>
   );

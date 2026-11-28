@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/api/supabase';
+import { getDispatchWindow, type DispatchWindow } from '@/utils/distribution';
 
 // Data contracts ported from the web marketplace pages:
 // useConstructionProducts / usePolymerProducts / useEnergyProducts /
@@ -33,6 +34,7 @@ export type MarketplaceProduct = {
   brands: string[];
   cheapest_vendor_product_id: string | null;
   cheapest_vendor_id: string | null;
+  dispatch_window: DispatchWindow | null;
 };
 
 export type MarketplaceData = {
@@ -59,7 +61,7 @@ export async function fetchMarketplace(mainCategory: string): Promise<Marketplac
     .select(
       `id, name, slug, description, images, base_price, admin_price,
        available_cities, available_brands, category_id, subcategory_id,
-       vendor_products ( id, vendor_id, price, price_unit, stock_quantity, available_locations, status )`,
+       vendor_products ( id, vendor_id, price, price_unit, stock_quantity, available_locations, lead_time_days, status )`,
     )
     .eq('status', 'active')
     .neq('marketplace_visible', false)
@@ -106,6 +108,11 @@ export async function fetchMarketplace(mainCategory: string): Promise<Marketplac
       brands: (p.available_brands ?? []).filter(Boolean),
       cheapest_vendor_product_id: cheapest?.id ?? null,
       cheapest_vendor_id: cheapest?.vendor_id ?? null,
+      // Web parity: dispatch window from in-stock fulfilment sources
+      // (marketplace card "Supplier dispatch" line).
+      dispatch_window: getDispatchWindow(
+        listings.filter((v) => v.stock_quantity === undefined || v.stock_quantity === null || v.stock_quantity > 0),
+      ),
     };
   });
 

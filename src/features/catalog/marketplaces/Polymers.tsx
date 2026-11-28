@@ -16,6 +16,8 @@ import {
 } from '../MarketplaceControls';
 import { useMarketplacePage } from '../marketplaceApi';
 import { MARKETPLACE_IMAGES } from './shared';
+import { DealsBanner } from './DealsBanner';
+import { CrossCategorySearch } from './CrossCategorySearch';
 
 const ACCENT = '#1EAEDB';
 const ACCENT_DARK = '#1a9bc4';
@@ -54,6 +56,9 @@ export function PolymersMarketplace({ initialSearch = '' }: { initialSearch?: st
 
   return (
     <ScrollView ref={scrollRef} style={styles.screen} showsVerticalScrollIndicator={false}>
+      {/* Web parity: DealsNotificationBanner sits under the header */}
+      <DealsBanner />
+
       {/* Hero — light gradient, text + stacked image (web parity) */}
       <LinearGradient colors={['#EFF6FF', '#F0FDF4']} style={styles.hero}>
         <ScreenColumn>
@@ -138,6 +143,10 @@ export function PolymersMarketplace({ initialSearch = '' }: { initialSearch?: st
             emptyTitle="No products found"
             emptyHint="Try adjusting your filters or search query"
           />
+          {/* Web parity: CrossCategorySearch renders inside the empty state */}
+          {!page.query.isLoading && !page.query.isError && page.filtered.length === 0 && page.search ? (
+            <CrossCategorySearch searchTerm={page.search} currentCategory="polymers" />
+          ) : null}
         </ScreenColumn>
       </View>
 
