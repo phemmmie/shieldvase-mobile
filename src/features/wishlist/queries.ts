@@ -121,12 +121,22 @@ export function useWishlistToggle(userId: string | undefined) {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['wishlist-items'] }),
   });
 
+  // Web parity: per-item notes (useWishlistOptimized.updateNotes).
+  const updateNotes = useMutation({
+    mutationFn: async ({ id, notes }: { id: string; notes: string }) => {
+      const { error } = await supabase.from('wishlists').update({ notes }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['wishlist-items'] }),
+  });
+
   return {
     items,
     isSaved: (productId?: string | null, vendorProductId?: string | null) =>
       !!find(productId, vendorProductId),
     toggle,
     remove,
+    updateNotes,
     isLoading: wishlist.isLoading,
   };
 }

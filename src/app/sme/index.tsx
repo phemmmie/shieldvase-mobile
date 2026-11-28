@@ -76,6 +76,7 @@ export default function SMEDashboard() {
         <LinkRow icon="document-text-outline" label="Invoices" hint="Order, price-lock and group-buy invoices" href="/sme/invoices" />
         <LinkRow icon="cube-outline" label="Shipments" hint="Track deliveries across orders" href="/sme/shipments" />
         <LinkRow icon="stats-chart-outline" label="Reports" hint="Spend overview and CSV export" href="/sme/reports" />
+        <LinkRow icon="gift-outline" label="Rewards & Referrals" hint="Wallet credits, referral link and project introductions" href="/sme/rewards" />
         <LinkRow icon="cash-outline" label="Credit Facility" href="/sme/credit" />
         <LinkRow icon="chatbox-ellipses-outline" label="Request for Quotation" href="/rfq" />
         <LinkRow icon="settings-outline" label="SME Settings" href="/sme/settings" />
