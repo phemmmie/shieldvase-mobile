@@ -2,12 +2,33 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/api/supabase';
 import {
   fetchDashboardOrders,
+  fetchShippingPartners,
+  fetchVendorAdminMessages,
+  fetchVendorCategories,
+  fetchVendorGroupBuys,
+  fetchVendorInventory,
+  fetchVendorInvoices,
   fetchVendorOrders,
+  fetchVendorPriceLocks,
+  fetchVendorProducts,
   fetchVendorProfile,
+  fetchVendorReferral,
+  fetchVendorRfqs,
+  fetchVendorSettlements,
   fetchVendorStats,
+  fetchVendorStorefront,
 } from './api';
 
 export type { VendorOrder, VendorOrderItem, VendorProfile, VendorStats } from './api';
+export type { VendorGroupBuy, VendorPriceLock } from './api';
+export type { InventoryItem, VendorMessage, VendorRfq } from './api';
+export type {
+  ShippingPartner,
+  VendorCategory,
+  VendorInvoice,
+  VendorProduct,
+  VendorSettlement,
+} from './api';
 
 // Web parity: hooks/vendor/useVendorStats.ts
 export function useVendorStats(userId?: string) {
@@ -98,4 +119,81 @@ export async function vendorUpdateOrderStatus({
     p_notes: notes || null,
   });
   if (error) throw error;
+}
+
+// Web parity: vendor GroupBuyList / PriceLockList queries
+
+export function useVendorGroupBuys(userId?: string) {
+  return useQuery({
+    queryKey: ['vendor-group-buys', userId],
+    queryFn: () => fetchVendorGroupBuys(userId!),
+    enabled: !!userId,
+    staleTime: 60_000,
+  });
+}
+
+export function useVendorPriceLocks(userId?: string) {
+  return useQuery({
+    queryKey: ['vendor-price-locks', userId],
+    queryFn: () => fetchVendorPriceLocks(userId!),
+    enabled: !!userId,
+    staleTime: 60_000,
+  });
+}
+
+
+export function useVendorInventory(userId?: string) {
+  return useQuery({
+    queryKey: ['vendor-inventory', userId],
+    queryFn: () => fetchVendorInventory(userId!),
+    enabled: !!userId,
+    staleTime: 60_000,
+  });
+}
+
+export function useVendorRfqs(userId?: string) {
+  return useQuery({
+    queryKey: ['vendor-rfq-assignments', userId],
+    queryFn: () => fetchVendorRfqs(userId!),
+    enabled: !!userId,
+    refetchInterval: 20_000,
+  });
+}
+
+export function useVendorAdminMessages(userId?: string) {
+  return useQuery({
+    queryKey: ['vendor-chat-messages', 'admin-support', userId],
+    queryFn: () => fetchVendorAdminMessages(userId!),
+    enabled: !!userId,
+    refetchInterval: 15_000,
+  });
+}
+
+export function useVendorReferral(userId?: string) {
+  return useQuery({
+    queryKey: ['vendor-refer-earn', userId],
+    queryFn: () => fetchVendorReferral(userId!),
+    enabled: !!userId,
+    staleTime: 60_000,
+  });
+}
+
+
+export function useShippingPartners() {
+  return useQuery({ queryKey: ['shipping-partners'], queryFn: fetchShippingPartners, staleTime: 60_000 });
+}
+export function useVendorInvoices(userId?: string) {
+  return useQuery({ queryKey: ['vendor-invoices', userId], queryFn: () => fetchVendorInvoices(userId!), enabled: !!userId, staleTime: 60_000 });
+}
+export function useVendorSettlements(userId?: string) {
+  return useQuery({ queryKey: ['vendor-settlements', userId], queryFn: () => fetchVendorSettlements(userId!), enabled: !!userId, staleTime: 60_000 });
+}
+export function useVendorStorefront(userId?: string) {
+  return useQuery({ queryKey: ['vendor-storefront', userId], queryFn: () => fetchVendorStorefront(userId!), enabled: !!userId, staleTime: 60_000 });
+}
+export function useVendorCategories() {
+  return useQuery({ queryKey: ['vendor-categories'], queryFn: fetchVendorCategories, staleTime: 300_000 });
+}
+export function useVendorProducts(userId?: string) {
+  return useQuery({ queryKey: ['vendor-products', userId], queryFn: () => fetchVendorProducts(userId!), enabled: !!userId, staleTime: 60_000 });
 }

@@ -150,6 +150,19 @@ export default function AccountScreen() {
         </View>
       )}
 
+      {userType === 'vendor' && (
+        <View style={styles.card}>
+          <Row icon="storefront-outline" label="Vendor Dashboard" onPress={() => router.push('/vendor' as any)} />
+          <Row icon="cart-outline" label="Orders" onPress={() => router.push('/vendor/orders' as any)} />
+          <Row icon="cube-outline" label="Product Management" onPress={() => router.push('/vendor/product-management' as any)} />
+          <Row icon="server-outline" label="Inventory" onPress={() => router.push('/vendor/inventory' as any)} />
+          <Row icon="list-outline" label="RFQ Management" onPress={() => router.push('/vendor/rfq' as any)} />
+          <Row icon="wallet-outline" label="Settlements" onPress={() => router.push('/vendor/settlements' as any)} />
+          <Row icon="gift-outline" label="Refer & Earn" onPress={() => router.push('/vendor/refer-earn' as any)} />
+          <Row icon="settings-outline" label="Settings" onPress={() => router.push('/vendor/settings' as any)} />
+        </View>
+      )}
+
       <View style={styles.card}>
         <Row icon="notifications-outline" label="Notifications" onPress={() => router.push('/notifications')} />
         <Row icon="location-outline" label="Delivery addresses" onPress={() => router.push('/addresses')} />
