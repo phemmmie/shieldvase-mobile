@@ -97,14 +97,20 @@ Shipped in OTA `299ba495-ce42-486f-b56e-c8f5c2be7d77` (commit `90d77e4`).
 | 6.13 | `/sme/support` | `sme/support` | done (`e0cb806`) |
 | 6.14 | `/sme/settings` + `/sme/settings/profile` | `sme/settings` (+ `addresses`, `address-form`) | done |
 
-## Out of scope (flagged, not modeled)
+## Dashboards & landers (ported on request)
 
-- `/vendor/*` — vendor dashboard (~15 pages) — seller app concern
+- `/vendor/*` — vendor dashboard (16 screens) — done (`4bd6930`, OTA `d199682a`)
+- `/business-developer/*` — bizdev dashboard (15 screens) — done (`7c7c155`, OTA `7f86a0e2`)
+- `/bizdev/register` — invitation-gated self-registration — done (`57d71ea`)
+- SEO landers: `/agriculture/poultry`, `/agriculture/chicken-feed`,
+  `/agriculture/fish-feed`, `/metals/mild-steel` — done (`fc92877`).
+  (Web only has these 4 — the "20 agriculture landers" estimate was
+  wrong; `/construction-materials` and `/building-in-nigeria-from-abroad`
+  don't exist as routes.)
+
+## Still out of scope
+
 - `/admin/*` — admin dashboard (~40 pages)
-- `/business-developer/*`, `/bizdev/*` — internal roles
-- SEO static landers: `/agriculture/*` (20 pages), `/metals/mild-steel`,
-  `/construction-materials`, `/building-in-nigeria-from-abroad` — web SEO,
-  not app UX (revisit if wanted as content pages)
 - `/s/[code]`, `/v/[code]` — share shortlinks; handle via deep-link
   resolution later
 
