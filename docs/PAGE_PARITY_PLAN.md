@@ -105,9 +105,29 @@ Shipped in OTA `299ba495-ce42-486f-b56e-c8f5c2be7d77` (commit `90d77e4`).
 - SEO static landers: `/agriculture/*` (20 pages), `/metals/mild-steel`,
   `/construction-materials`, `/building-in-nigeria-from-abroad` — web SEO,
   not app UX (revisit if wanted as content pages)
-- `/calculators/*` (4 pages) — tools; candidate for mobile-extras phase
 - `/s/[code]`, `/v/[code]` — share shortlinks; handle via deep-link
   resolution later
+
+## Shipped beyond the original scope
+
+- `/calculators` hub + `/calculators/cement`, `/calculators/blocks`,
+  `/calculators/building-cost` — verbatim ports incl. `blocks.ts` /
+  `concrete.ts` calc libs (`678ff83`). Ported because `/prices` linked to
+  the web calculators page.
+
+## External-link audit (done, `678ff83`)
+
+Every `shieldvase.io/**` reference was audited. All *navigation* links now
+route internally (`router.push`): home podcast cards → `/podcast/[slug]`,
+home contact card → `/contact`, podcast "Load More" → `/guides`,
+`/prices` calculators link → `/calculators`, `/prices` podcast rows →
+`/podcast/[slug]` (added `slug` to the `useLatestPodcasts` select).
+
+Remaining references are legitimate externals, kept intentionally:
+`mailto:` (support@/info@shieldvase.io), the `ABOUT_IMAGE` hosted asset,
+WhatsApp `wa.me` links, share-message URLs (`/product/[slug]`,
+`/store/[slug]`), and `env.siteUrl` consumers (referral links,
+`emailRedirectTo`, deal share links).
 
 ## Notes for each page pass
 
