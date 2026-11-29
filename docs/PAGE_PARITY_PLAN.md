@@ -117,12 +117,26 @@ Done:
   `admin/messages`, `admin/contact-submissions`
 - Phase 3 (`eb6f548`, OTA `d45d32fa`): `admin/logistics` (partners),
   `admin/deals` (settlements via `admin_deal_transactions` RPC)
-- Phase 4: payments suite + order disputes — `admin/payments` (dashboard
-  hub), `admin/payments/processing`, `admin/payments/refunds`,
-  `admin/payments/history`, `admin/payments/charges` (charges &
-  remittances), `admin/payments/reconciliation` (vendor ledger / item
-  breakdown / settlements / gateway sync tabs), `admin/payments/deals`
+- Phase 4 (`1be5f09`, OTA `675539c1`): payments suite + order disputes —
+  `admin/payments` (dashboard hub), `admin/payments/processing`,
+  `admin/payments/refunds`, `admin/payments/history`,
+  `admin/payments/charges` (charges & remittances),
+  `admin/payments/reconciliation` (vendor ledger / item breakdown /
+  settlements / gateway sync tabs), `admin/payments/deals`
   (Group Buy & Price Lock payouts), `admin/disputes`
+- Phase 5 (`d0fb99e`, OTA `07c09c42`): catalog admin + order actions —
+  `admin/unified-products` (4 tabs: active/pending/deactivated/vendor-
+  listed, `v_unified_product_pricing` view, category/brand joins, approve
+  & deactivate/reactivate & `marketplace_visible` toggles, delete),
+  `admin/products` (vendor_products directory), `admin/media` (S3 media
+  library: product images + static prefixes + raw browser, delete +
+  sign-upload via `s3-media-manager` edge fn, `expo-document-picker`
+  uploads), `admin/faq` (faq_categories + faq_items CRUD, icon picker,
+  visibility toggles), `admin/guides` (list/new/edit via shared
+  `src/features/admin/GuideForm.tsx`), `admin/orders` row actions
+  (order-edit sheet for tracking/carrier/delivery fields + notify sheet
+  inserting `notifications` for buyer `/sme/orders` / vendor
+  `/vendor/orders` — mirrors web's OrderEditDialog/OrderNotifyDialog)
 
 Data layer: `src/features/admin/queries.ts` — `useAdminStats`,
 `useAdminOrders`, `useAdminVendors`, `useSuspendedVendors`,
@@ -138,7 +152,9 @@ Data layer: `src/features/admin/queries.ts` — `useAdminStats`,
 `useDealSettlementPreview`/`useDealSettlementMutations`,
 `useGatewayReconSummary`/`useGatewayTransactions`/
 `useOrdersMissingAtGateway`/`useGatewaySync`, `useAdminDisputes`/
-`useDisputeMutations`, `useRealtimeTable`.
+`useDisputeMutations`, `useAdminUnifiedProducts`,
+`useAdminVendorListings`, `useAdminGuides`, `useAdminFaqs`,
+`s3MediaInvoke`, `useRealtimeTable`.
 
 Shared admin-payments UI: `src/features/admin/payments.tsx` —
 `PaymentStatCard`, `SearchInput`, `ChipRow`, `RowLine`, `SheetModal`
@@ -146,9 +162,7 @@ Shared admin-payments UI: `src/features/admin/payments.tsx` —
 `VendorRevenueBreakdown`, `ProcessingList`, `RefundsList`, `HistoryList`,
 `exportCsvFile` (expo-file-system + expo-sharing).
 
-Remaining (~47 routes), suggested order:
-- Phase 5: catalog admin (products, unified products, media library,
-  FAQ, guides) + order detail admin actions
+Remaining (~40 routes), suggested order:
 - Phase 6: logistics tracking/issues, bizdev admin, analytics, reports,
   team management, data-protection, data-migration, activity log, bot-ops
 
