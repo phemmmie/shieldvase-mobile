@@ -120,6 +120,8 @@ export interface AdminOrder {
   order_id: string;
   purchase_order_id: string;
   order_number: string;
+  vendor_id: string | null;
+  sme_id: string | null;
   vendor_name: string;
   customer_name: string;
   customer_business_name: string;
@@ -129,6 +131,11 @@ export interface AdminOrder {
   payment_status: string;
   created_at: string;
   total_items: number;
+  tracking_number: string | null;
+  carrier: string | null;
+  estimated_delivery_date: string | null;
+  delivery_instructions: string | null;
+  notes: string | null;
 }
 
 export function useAdminOrders() {
@@ -173,6 +180,8 @@ export function useAdminOrders() {
           order_id: o.id,
           purchase_order_id: o.purchase_order_id || o.order_number || 'N/A',
           order_number: o.order_number || 'N/A',
+          vendor_id: o.vendor_id || null,
+          sme_id: o.sme_id || null,
           vendor_name: vendorMap.get(o.vendor_id) || o.vendor_name || 'Unknown Vendor',
           customer_name: sme?.contact_person || sme?.business_name || o.customer_name || 'N/A',
           customer_business_name: sme?.business_name || o.customer_name || 'N/A',
@@ -182,6 +191,11 @@ export function useAdminOrders() {
           payment_status: o.payment_status || 'pending',
           created_at: o.created_at,
           total_items: itemCount.get(o.id) || 0,
+          tracking_number: o.tracking_number || null,
+          carrier: o.carrier || null,
+          estimated_delivery_date: o.estimated_delivery_date || null,
+          delivery_instructions: o.delivery_instructions || null,
+          notes: o.notes || null,
         };
       });
     },
@@ -1773,4 +1787,221 @@ export function useDisputeMutations() {
   });
 
   return { updateStatus, saveAdminNotes, archiveDispute };
+}
+
+// ── Phase 5: catalog admin ──────────────────────────────────────────
+
+// Web parity: components/admin/unified-products/UnifiedProductsTable.tsx —
+// unified_products with tab filters, enriched by v_unified_product_pricing.
+export interface AdminUnifiedProduct {
+  id: string;
+  name: string;
+  product_id: string;
+  category: string;
+  category_id: string | null;
+  product_type: string;
+  status: string;
+  images: string[];
+  vendor_count: number;
+  avg_price: number | null;
+  min_price: number | null;
+  base_price: number | null;
+  marketplace_visible: boolean;
+  created_by: string | null;
+  created_at: string;
+}
+
+export type UnifiedTab = 'admin' | 'pending' | 'deactivated';
+
+export function useAdminUnifiedProducts(tab: UnifiedTab) {
+  return useQuery({
+    queryKey: ['admin-unified-products', tab],
+    queryFn: async (): Promise<AdminUnifiedProduct[]> => {
+      let query = supabase.from('unified_products').select('*');
+      if (tab === 'admin') query = query.eq('status', 'active');
+      else if (tab === 'pending') query = query.eq('status', 'pending').not('created_by', 'is', null);
+      else query = query.eq('status', 'inactive');
+      const { data, error } = await query.order('created_at', { ascending: false });
+      if (error) throw error;
+      const rows = data || [];
+      const ids = rows.map((r) => r.id);
+      const pricingMap = new Map<string, any>();
+      if (ids.length) {
+        const { data: pricing } = await supabase
+          .from('v_unified_product_pricing' as any)
+          .select('unified_product_id, vendor_count, avg_price, min_price')
+          .in('unified_product_id', ids);
+        (pricing || []).forEach((p: any) => pricingMap.set(p.unified_product_id, p));
+      }
+      const { data: cats } = await supabase.from('categories').select('id, name');
+      const catMap = new Map((cats || []).map((c) => [c.id, c.name]));
+      return rows.map((p) => {
+        const pr = pricingMap.get(p.id);
+        return {
+          id: p.id,
+          name: p.name,
+          product_id: p.product_id || '',
+          category: catMap.get(p.category_id) || 'Uncategorized',
+          category_id: p.category_id,
+          product_type: p.product_type || 'Raw Material',
+          status: p.status,
+          images: Array.isArray(p.images) ? p.images : [],
+          vendor_count: Number(pr?.vendor_count) || 0,
+          avg_price: pr?.avg_price != null ? Number(pr.avg_price) : null,
+          min_price: pr?.min_price != null ? Number(pr.min_price) : null,
+          base_price: p.base_price != null ? Number(p.base_price) : null,
+          marketplace_visible: p.marketplace_visible ?? true,
+          created_by: p.created_by || null,
+          created_at: p.created_at,
+        };
+      });
+    },
+  });
+}
+
+// Web parity: components/admin/unified-products/VendorListedProductsTable.tsx —
+// vendor_products joined to unified_products + vendor_profiles.
+export interface AdminVendorListing {
+  id: string;
+  vendor_id: string;
+  vendor_name: string;
+  vendor_verified: boolean;
+  product_name: string;
+  price: number | null;
+  price_unit: string | null;
+  stock_quantity: number | null;
+  status: string;
+  vendor_sku: string | null;
+  created_at: string;
+}
+
+export function useAdminVendorListings() {
+  return useQuery({
+    queryKey: ['admin-vendor-listings'],
+    queryFn: async (): Promise<AdminVendorListing[]> => {
+      const { data, error } = await supabase
+        .from('vendor_products')
+        .select(`
+          id, vendor_id, price, price_unit, stock_quantity, status, vendor_sku, created_at,
+          unified_products!unified_product_id ( id, name )
+        `)
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      const ids = [...new Set((data || []).map((v) => v.vendor_id).filter(Boolean))];
+      const vendorMap = new Map<string, { name: string; verified: boolean }>();
+      if (ids.length) {
+        const { data: vendors } = await supabase
+          .from('vendor_profiles')
+          .select('user_id, business_name, verification_status')
+          .in('user_id', ids);
+        (vendors || []).forEach((v) =>
+          vendorMap.set(v.user_id, {
+            name: v.business_name || 'Unknown Vendor',
+            verified: v.verification_status === 'approved',
+          }),
+        );
+      }
+      return (data || []).map((vp: any) => {
+        const v = vendorMap.get(vp.vendor_id);
+        return {
+          id: vp.id,
+          vendor_id: vp.vendor_id,
+          vendor_name: v?.name || 'Unknown Vendor',
+          vendor_verified: v?.verified || false,
+          product_name: vp.unified_products?.name || 'Unknown Product',
+          price: vp.price != null ? Number(vp.price) : null,
+          price_unit: vp.price_unit || null,
+          stock_quantity: vp.stock_quantity != null ? Number(vp.stock_quantity) : null,
+          status: vp.status || 'pending',
+          vendor_sku: vp.vendor_sku || null,
+          created_at: vp.created_at,
+        };
+      });
+    },
+  });
+}
+
+// Web parity: views/admin/guides/AllGuidesPage.tsx — ALL guides (admin sees
+// unpublished too), ordered newest first.
+export interface AdminGuide {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  excerpt: string | null;
+  content: string;
+  cover_image_url: string | null;
+  author: string;
+  is_published: boolean;
+  created_at: string;
+}
+
+export function useAdminGuides() {
+  return useQuery({
+    queryKey: ['admin-guides'],
+    queryFn: async (): Promise<AdminGuide[]> => {
+      const { data, error } = await supabase
+        .from('guides')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+}
+
+// Web parity: hooks/useFaqs.ts (includeInactive=true) — categories + items.
+export interface AdminFaqItem {
+  id: string;
+  category_id: string;
+  question: string;
+  answer: string[];
+  sort_order: number;
+  is_active: boolean;
+}
+
+export interface AdminFaqCategory {
+  id: string;
+  slug: string;
+  title: string;
+  icon: string;
+  sort_order: number;
+  is_active: boolean;
+  faq_items: AdminFaqItem[];
+}
+
+export function useAdminFaqs() {
+  return useQuery({
+    queryKey: ['admin-faqs'],
+    queryFn: async (): Promise<AdminFaqCategory[]> => {
+      const { data: categories, error: catErr } = await supabase
+        .from('faq_categories')
+        .select('id, slug, title, icon, sort_order, is_active')
+        .order('sort_order', { ascending: true });
+      if (catErr) throw catErr;
+      const { data: items, error: itemErr } = await supabase
+        .from('faq_items')
+        .select('id, category_id, question, answer, sort_order, is_active')
+        .order('sort_order', { ascending: true });
+      if (itemErr) throw itemErr;
+      const byCat: Record<string, AdminFaqItem[]> = {};
+      (items || []).forEach((i: any) => {
+        (byCat[i.category_id] ||= []).push({
+          ...i,
+          answer: Array.isArray(i.answer) ? i.answer : [i.answer],
+        });
+      });
+      return (categories || []).map((c: any) => ({ ...c, faq_items: byCat[c.id] || [] }));
+    },
+  });
+}
+
+// Web parity: views/admin/MediaLibrary.tsx — the s3-media-manager edge
+// function contract (list / delete / sign-upload).
+export async function s3MediaInvoke(payload: Record<string, unknown>) {
+  const { data, error } = await supabase.functions.invoke('s3-media-manager', { body: payload });
+  if (error) throw new Error(error.message);
+  if ((data as any)?.error) throw new Error((data as any).error);
+  return data;
 }

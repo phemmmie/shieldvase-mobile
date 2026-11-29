@@ -42,6 +42,15 @@ export default function AdminDashboardScreen() {
         <LinkRow icon="chatbubbles-outline" label="Messages" hint="Vendor ↔ admin conversations" href={'/admin/messages' as any} />
         <LinkRow icon="mail-outline" label="Contact submissions" hint="Support inbox from the contact form" href={'/admin/contact-submissions' as any} />
       </View>
+
+      <Text style={styles.sectionTitle}>Catalog</Text>
+      <View style={styles.card}>
+        <LinkRow icon="cube-outline" label="Unified products" hint="Catalog products, approval & visibility" href={'/admin/unified-products' as any} />
+        <LinkRow icon="list-outline" label="Vendor products" hint="Vendor-listed products directory" href={'/admin/products' as any} />
+        <LinkRow icon="images-outline" label="Media library" hint="Product & static S3 assets" href={'/admin/media' as any} />
+        <LinkRow icon="help-circle-outline" label="FAQ management" hint="Categories & Q&A content" href={'/admin/faq' as any} />
+        <LinkRow icon="document-text-outline" label="Guides" hint="Published & draft guides" href={'/admin/guides' as any} />
+      </View>
     </ScrollView>
   );
 }
