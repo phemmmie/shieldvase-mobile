@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
+import { copyText } from '@/utils/clipboard';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useVendorReferral } from '@/features/vendor/queries';
 import { StatCard, StatusBadge, formatDate } from '@/features/sme/components';
@@ -39,7 +39,7 @@ export default function VendorReferEarnScreen() {
 
   const copy = async () => {
     if (!referralLink) return;
-    await Clipboard.setStringAsync(referralLink);
+    await copyText(referralLink);
     setCopied(true);
     show('success', 'Referral link copied');
     setTimeout(() => setCopied(false), 1500);

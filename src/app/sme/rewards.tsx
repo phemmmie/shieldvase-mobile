@@ -11,7 +11,7 @@ import {
 import { Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import * as Clipboard from 'expo-clipboard';
+import { copyText } from '@/utils/clipboard';
 
 import { supabase } from '@/api/supabase';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -139,7 +139,7 @@ export default function SmeRewardsScreen() {
   });
 
   const copyCode = async (text: string) => {
-    await Clipboard.setStringAsync(text);
+    await copyText(text);
     show('success', 'Copied');
   };
 

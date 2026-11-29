@@ -10,7 +10,7 @@ import {
   View,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
+import { copyText } from '@/utils/clipboard';
 import { File, Paths } from 'expo-file-system';
 import * as Sharing from 'expo-sharing';
 import { colors, radius, spacing, typography } from '@/theme';
@@ -849,7 +849,7 @@ export function HistoryList({
                 icon="copy-outline"
                 color={colors.textMuted}
                 onPress={() =>
-                  Clipboard.setStringAsync(t.transaction_id).then(() =>
+                  copyText(t.transaction_id).then(() =>
                     show('success', 'Transaction ID copied'),
                   )
                 }
