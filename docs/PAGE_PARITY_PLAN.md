@@ -108,9 +108,37 @@ Shipped in OTA `299ba495-ce42-486f-b56e-c8f5c2be7d77` (commit `90d77e4`).
   wrong; `/construction-materials` and `/building-in-nigeria-from-abroad`
   don't exist as routes.)
 
+## Admin panel (in progress — phased port, 69 web routes)
+
+Done:
+- Phase 1 (`3abf1ba`, OTA `e0a0cccd`): `admin/index` hub (platform stats +
+  30-day change), `admin/orders`, `admin/vendors`
+- Phase 2 (`625501a`, OTA `c0a103c1`): `admin/suspended-vendors`,
+  `admin/messages`, `admin/contact-submissions`
+- Phase 3 (`eb6f548`, OTA `d45d32fa`): `admin/logistics` (partners),
+  `admin/deals` (settlements via `admin_deal_transactions` RPC)
+
+Data layer: `src/features/admin/queries.ts` — `useAdminStats`,
+`useAdminOrders`, `useAdminVendors`, `useSuspendedVendors`,
+`useAdminConversations`/`useAdminThread`, `useAdminContactSubmissions`,
+`useAdminLogisticsCompanies`, `useAdminDealTransactions`.
+
+Remaining (~55 routes), suggested order:
+- Phase 4: payments suite (`views/admin/payments/*` ~1,400 lines:
+  dashboard, charges, reconciliation, refunds, history) + order disputes
+- Phase 5: catalog admin (products, unified products, media library,
+  FAQ, guides) + order detail admin actions
+- Phase 6: logistics tracking/issues, bizdev admin, analytics, reports,
+  team management, data-protection, data-migration, activity log, bot-ops
+
+Key RPCs/tables: `admin_deal_transactions`, `admin_get_deal_settlement_preview`,
+`admin_create_deal_settlement`, `admin_mark_deal_settlement_paid`,
+`admin_cancel_deal_settlement`, `admin_gateway_recon_summary`,
+`admin_orders_missing_at_gateway`, `gateway_transactions`,
+`order_charge_rules`, `vendor_settlements`.
+
 ## Still out of scope
 
-- `/admin/*` — admin dashboard (~40 pages)
 - `/s/[code]`, `/v/[code]` — share shortlinks; handle via deep-link
   resolution later
 
