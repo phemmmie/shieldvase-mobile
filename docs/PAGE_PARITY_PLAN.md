@@ -162,7 +162,7 @@ Shared admin-payments UI: `src/features/admin/payments.tsx` —
 `VendorRevenueBreakdown`, `ProcessingList`, `RefundsList`, `HistoryList`,
 `exportCsvFile` (expo-file-system + expo-sharing).
 
-- Phase 6 (`87c26ec`): logistics tracking/issues (mock-parity — web ships placeholder
+- Phase 6 (`8e5a333`): logistics tracking/issues (mock-parity — web ships placeholder
   data), bizdev admin — `admin/bizdev` (invitations, `send-bizdev-invitation`
   edge fn, profiles, activity), `admin/bizdev/monitoring` (onboarding
   monitor w/ geo-match, order ops via paginated `order_status_history`,
