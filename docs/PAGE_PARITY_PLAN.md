@@ -162,9 +162,46 @@ Shared admin-payments UI: `src/features/admin/payments.tsx` —
 `VendorRevenueBreakdown`, `ProcessingList`, `RefundsList`, `HistoryList`,
 `exportCsvFile` (expo-file-system + expo-sharing).
 
-Remaining (~40 routes), suggested order:
-- Phase 6: logistics tracking/issues, bizdev admin, analytics, reports,
-  team management, data-protection, data-migration, activity log, bot-ops
+- Phase 6 (`87c26ec`): logistics tracking/issues (mock-parity — web ships placeholder
+  data), bizdev admin — `admin/bizdev` (invitations, `send-bizdev-invitation`
+  edge fn, profiles, activity), `admin/bizdev/monitoring` (onboarding
+  monitor w/ geo-match, order ops via paginated `order_status_history`,
+  360 field activity), `admin/bizdev/analytics` (per-bizdev vendor/product
+  stats + geo flags), `admin/bizdev/vendors` (all connections);
+  analytics — `admin/analytics/revenue` (metrics, trend, category
+  breakdown, top products/vendors, CSV export), `admin/analytics/engagement`
+  (DAU/MAU, retention, feature engagement, abandoned carts),
+  `admin/analytics/vendors` (fulfillment, satisfaction, comparison);
+  `admin/reports` (customer metrics + order fulfillment);
+  `admin/activity` + `admin/activity-orders` (shared `ActivityLogView`,
+  conflict/fault counters) + `admin/phone-lookup` (NG number → identity +
+  issues + paginated events + reference lookup); `admin/team`
+  (team_members editor, publish/draft/archive, photo upload via
+  expo-document-picker); `admin/data-protection` (bizdev_field_permissions
+  matrix, bizdev_access_log, site_settings privacy notice);
+  `admin/data-migration` (construction seeder, ported constructionProducts
+  data); bot-ops — `admin/bot-ops` (RPC KPIs, daily events, error
+  categories, paginated users), `admin/bot-ops/conversations`
+  (summaries + transcript sheet), `admin/bot-ops/errors` (fingerprints +
+  issues, status/severity/assign/notes mutations),
+  `admin/bot-ops/intents` (intent stats)
+
+Phase-6 data layer: `src/features/admin/` — `paginated.ts`
+(`usePaginatedQuery`), `bizdev.ts`, `analytics.ts`, `activity.ts`,
+`botops.ts`, `team.ts`, `dataProtection.ts`, `geo.ts` (haversine geo-match
+vs Nigeria state centroids), `activityEvents.ts` (bot event phrase map,
+NG phone normaliser, `logActivity` via `log_admin_activity` RPC),
+`charts.tsx` (hand-rolled bars — no chart lib), `Pagination.tsx`,
+`ActivityLogView.tsx`, `data/constructionProducts.ts`;
+`src/utils/time.ts` (`formatTs`, `timeAgo` — no date-fns dep).
+
+Remaining (~20 routes), suggested order:
+- Phase 7: products taxonomy (categories/brands/cities/import-export),
+  settings (order charges/profile/roles/security), SME admin
+  (all SMEs + performance monitoring), podcast episodes, rewards +
+  rewards management, RFQ management, storefronts, location optimisation,
+  deal management pages, order-status views (active/canceled/completed —
+  may fold into `admin/orders`)
 
 Key RPCs/tables: `admin_deal_transactions`, `admin_get_deal_settlement_preview`,
 `admin_create_deal_settlement`, `admin_mark_deal_settlement_paid`,

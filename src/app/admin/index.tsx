@@ -51,6 +51,50 @@ export default function AdminDashboardScreen() {
         <LinkRow icon="help-circle-outline" label="FAQ management" hint="Categories & Q&A content" href={'/admin/faq' as any} />
         <LinkRow icon="document-text-outline" label="Guides" hint="Published & draft guides" href={'/admin/guides' as any} />
       </View>
+
+      <Text style={styles.sectionTitle}>Logistics</Text>
+      <View style={styles.card}>
+        <LinkRow icon="navigate-outline" label="Delivery tracking" hint="Live deliveries & rider status" href={'/admin/logistics-tracking' as any} />
+        <LinkRow icon="alert-outline" label="Delivery issues" hint="Logistics complaints & escalations" href={'/admin/logistics-issues' as any} />
+      </View>
+
+      <Text style={styles.sectionTitle}>Business Developers</Text>
+      <View style={styles.card}>
+        <LinkRow icon="briefcase-outline" label="BizDev management" hint="Invitations, profiles & activity" href={'/admin/bizdev' as any} />
+        <LinkRow icon="pulse-outline" label="BizDev monitoring" hint="Onboarding, order ops & field activity" href={'/admin/bizdev/monitoring' as any} />
+        <LinkRow icon="stats-chart-outline" label="BizDev analytics" hint="Vendors onboarded per bizdev" href={'/admin/bizdev/analytics' as any} />
+        <LinkRow icon="link-outline" label="Vendor connections" hint="All bizdev-onboarded vendors" href={'/admin/bizdev/vendors' as any} />
+      </View>
+
+      <Text style={styles.sectionTitle}>Reports & Analytics</Text>
+      <View style={styles.card}>
+        <LinkRow icon="analytics-outline" label="Reports & insights" hint="Customer metrics & order fulfillment" href={'/admin/reports' as any} />
+        <LinkRow icon="cash-outline" label="Revenue reports" hint="Revenue, profit, refunds & top performers" href={'/admin/analytics/revenue' as any} />
+        <LinkRow icon="people-circle-outline" label="User engagement" hint="DAU/MAU, retention & abandoned carts" href={'/admin/analytics/engagement' as any} />
+        <LinkRow icon="medal-outline" label="Vendor performance" hint="Fulfillment, ratings & benchmarks" href={'/admin/analytics/vendors' as any} />
+      </View>
+
+      <Text style={styles.sectionTitle}>Activity & Security</Text>
+      <View style={styles.card}>
+        <LinkRow icon="list-circle-outline" label="Activity log" hint="Events across bot, web & admin" href={'/admin/activity' as any} />
+        <LinkRow icon="receipt-outline" label="Order activity" hint="Activity scoped to order events" href={'/admin/activity-orders' as any} />
+        <LinkRow icon="call-outline" label="Phone lookup" hint="Trace a WhatsApp number's history" href={'/admin/phone-lookup' as any} />
+        <LinkRow icon="shield-checkmark-outline" label="Data protection" hint="BizDev field permissions & access log" href={'/admin/data-protection' as any} />
+      </View>
+
+      <Text style={styles.sectionTitle}>Bot Operations</Text>
+      <View style={styles.card}>
+        <LinkRow icon="hardware-chip-outline" label="Bot ops overview" hint="KPIs, users & event volume" href={'/admin/bot-ops' as any} />
+        <LinkRow icon="chatbox-ellipses-outline" label="Bot conversations" hint="Summaries & transcripts" href={'/admin/bot-ops/conversations' as any} />
+        <LinkRow icon="bug-outline" label="Errors & issues" hint="Error fingerprints & triage" href={'/admin/bot-ops/errors' as any} />
+        <LinkRow icon="bulb-outline" label="Intent performance" hint="Detection volume & confidence" href={'/admin/bot-ops/intents' as any} />
+      </View>
+
+      <Text style={styles.sectionTitle}>Configuration</Text>
+      <View style={styles.card}>
+        <LinkRow icon="people-outline" label="Team profiles" hint="Public /about team members" href={'/admin/team' as any} />
+        <LinkRow icon="cloud-upload-outline" label="Data migration" hint="One-time construction data seed" href={'/admin/data-migration' as any} />
+      </View>
     </ScrollView>
   );
 }
