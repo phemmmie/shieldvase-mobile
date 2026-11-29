@@ -117,15 +117,36 @@ Done:
   `admin/messages`, `admin/contact-submissions`
 - Phase 3 (`eb6f548`, OTA `d45d32fa`): `admin/logistics` (partners),
   `admin/deals` (settlements via `admin_deal_transactions` RPC)
+- Phase 4: payments suite + order disputes — `admin/payments` (dashboard
+  hub), `admin/payments/processing`, `admin/payments/refunds`,
+  `admin/payments/history`, `admin/payments/charges` (charges &
+  remittances), `admin/payments/reconciliation` (vendor ledger / item
+  breakdown / settlements / gateway sync tabs), `admin/payments/deals`
+  (Group Buy & Price Lock payouts), `admin/disputes`
 
 Data layer: `src/features/admin/queries.ts` — `useAdminStats`,
 `useAdminOrders`, `useAdminVendors`, `useSuspendedVendors`,
 `useAdminConversations`/`useAdminThread`, `useAdminContactSubmissions`,
-`useAdminLogisticsCompanies`, `useAdminDealTransactions`.
+`useAdminLogisticsCompanies`, `useAdminDealTransactions`,
+`usePaymentProcessingStats`, `useAdminTransactions`, `useAdminRefunds`,
+`useAdminTransactionHistory`, `useAdminRevenueMetrics`,
+`useChargeReconciliation`, `useCustomChargeBreakdown`, `useRemittances`/
+`useRecordRemittance`, `useVendorLedger`/`useItemLedger`,
+`useAdminSettlements`/`useSettlementOrders`/`useSettlementPreview`/
+`useReconciliationMutations`, `useVendorOrders`, `useDealTransactions`,
+`useDealVendorLedger`, `useDealSettlements`/`useDealSettlementParticipants`/
+`useDealSettlementPreview`/`useDealSettlementMutations`,
+`useGatewayReconSummary`/`useGatewayTransactions`/
+`useOrdersMissingAtGateway`/`useGatewaySync`, `useAdminDisputes`/
+`useDisputeMutations`, `useRealtimeTable`.
 
-Remaining (~55 routes), suggested order:
-- Phase 4: payments suite (`views/admin/payments/*` ~1,400 lines:
-  dashboard, charges, reconciliation, refunds, history) + order disputes
+Shared admin-payments UI: `src/features/admin/payments.tsx` —
+`PaymentStatCard`, `SearchInput`, `ChipRow`, `RowLine`, `SheetModal`
+(bottom-sheet), `StatusPill`, `AdminErrorBox`/`friendlyReconError`,
+`VendorRevenueBreakdown`, `ProcessingList`, `RefundsList`, `HistoryList`,
+`exportCsvFile` (expo-file-system + expo-sharing).
+
+Remaining (~47 routes), suggested order:
 - Phase 5: catalog admin (products, unified products, media library,
   FAQ, guides) + order detail admin actions
 - Phase 6: logistics tracking/issues, bizdev admin, analytics, reports,

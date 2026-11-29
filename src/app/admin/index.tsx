@@ -32,7 +32,9 @@ export default function AdminDashboardScreen() {
 
       <Text style={styles.sectionTitle}>Operations</Text>
       <View style={styles.card}>
+        <LinkRow icon="card-outline" label="Payments & Payouts" hint="Processing, refunds, charges & settlements" href={'/admin/payments' as any} />
         <LinkRow icon="cart-outline" label="Orders" hint="All orders across the platform" href={'/admin/orders' as any} />
+        <LinkRow icon="alert-circle-outline" label="Order disputes" hint="Customer & vendor dispute resolution" href={'/admin/disputes' as any} />
         <LinkRow icon="storefront-outline" label="Vendors" hint="Vendor directory & status" href={'/admin/vendors' as any} />
         <LinkRow icon="ban-outline" label="Suspended vendors" hint="Active suspensions & reinstatement" href={'/admin/suspended-vendors' as any} />
         <LinkRow icon="bus-outline" label="Logistics partners" hint="Logistics companies & verification" href={'/admin/logistics' as any} />
