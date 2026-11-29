@@ -34,6 +34,9 @@ export default function AdminDashboardScreen() {
       <View style={styles.card}>
         <LinkRow icon="cart-outline" label="Orders" hint="All orders across the platform" href={'/admin/orders' as any} />
         <LinkRow icon="storefront-outline" label="Vendors" hint="Vendor directory & status" href={'/admin/vendors' as any} />
+        <LinkRow icon="ban-outline" label="Suspended vendors" hint="Active suspensions & reinstatement" href={'/admin/suspended-vendors' as any} />
+        <LinkRow icon="chatbubbles-outline" label="Messages" hint="Vendor ↔ admin conversations" href={'/admin/messages' as any} />
+        <LinkRow icon="mail-outline" label="Contact submissions" hint="Support inbox from the contact form" href={'/admin/contact-submissions' as any} />
       </View>
     </ScrollView>
   );

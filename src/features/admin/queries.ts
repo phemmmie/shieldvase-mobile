@@ -189,3 +189,154 @@ export function useAdminVendors() {
     },
   });
 }
+
+// Web parity: hooks/admin/useComplianceSuspensions.ts — active
+// vendor_suspensions joined to vendor_profiles.
+export interface Suspension {
+  id: string;
+  vendor_id: string;
+  reason: string;
+  suspended_at: string;
+  severity: string;
+  business_name: string;
+}
+
+export function useSuspendedVendors() {
+  return useQuery({
+    queryKey: ['admin-suspensions'],
+    queryFn: async (): Promise<Suspension[]> => {
+      const { data, error } = await supabase
+        .from('vendor_suspensions')
+        .select('id, vendor_id, reason, suspended_at, severity, is_active')
+        .eq('is_active', true)
+        .order('suspended_at', { ascending: false });
+      if (error) throw error;
+      const ids = [...new Set((data || []).map((s) => s.vendor_id).filter(Boolean))];
+      const nameMap = new Map<string, string>();
+      if (ids.length) {
+        const { data: vendors } = await supabase
+          .from('vendor_profiles')
+          .select('user_id, business_name')
+          .in('user_id', ids);
+        (vendors || []).forEach((v) => nameMap.set(v.user_id, v.business_name));
+      }
+      return (data || []).map((s) => ({
+        id: s.id,
+        vendor_id: s.vendor_id,
+        reason: s.reason || '',
+        suspended_at: s.suspended_at,
+        severity: s.severity || 'standard',
+        business_name: nameMap.get(s.vendor_id) || 'Unknown Vendor',
+      }));
+    },
+  });
+}
+
+// Web parity: hooks/admin/useAdminMessages.ts — vendor_messages grouped
+// into per-vendor conversations.
+export interface AdminConversation {
+  vendorId: string;
+  businessName: string;
+  lastMessage: string;
+  lastAt: string;
+  unread: number;
+}
+
+export function useAdminConversations() {
+  return useQuery({
+    queryKey: ['admin-conversations'],
+    queryFn: async (): Promise<AdminConversation[]> => {
+      const { data, error } = await supabase
+        .from('vendor_messages')
+        .select('id, vendor_id, content, created_at, is_read, message_type')
+        .order('created_at', { ascending: false })
+        .limit(500);
+      if (error) throw error;
+      const grouped = new Map<string, AdminConversation>();
+      (data || []).forEach((m) => {
+        const g = grouped.get(m.vendor_id);
+        if (g) {
+          if (m.message_type === 'vendor' && !m.is_read) g.unread += 1;
+        } else {
+          grouped.set(m.vendor_id, {
+            vendorId: m.vendor_id,
+            businessName: '',
+            lastMessage: m.content || '',
+            lastAt: m.created_at,
+            unread: m.message_type === 'vendor' && !m.is_read ? 1 : 0,
+          });
+        }
+      });
+      const ids = [...grouped.keys()];
+      if (ids.length) {
+        const { data: vendors } = await supabase
+          .from('vendor_profiles')
+          .select('user_id, business_name')
+          .in('user_id', ids);
+        (vendors || []).forEach((v) => {
+          const g = grouped.get(v.user_id);
+          if (g) g.businessName = v.business_name;
+        });
+      }
+      return [...grouped.values()];
+    },
+  });
+}
+
+export interface AdminMessage {
+  id: string;
+  sender_id: string;
+  content: string;
+  created_at: string;
+  message_type: string;
+}
+
+export function useAdminThread(vendorId: string | null) {
+  return useQuery({
+    queryKey: ['admin-thread', vendorId],
+    enabled: !!vendorId,
+    queryFn: async (): Promise<AdminMessage[]> => {
+      const { data, error } = await supabase
+        .from('vendor_messages')
+        .select('id, sender_id, content, created_at, message_type')
+        .eq('vendor_id', vendorId)
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      await supabase
+        .from('vendor_messages')
+        .update({ is_read: true })
+        .eq('vendor_id', vendorId)
+        .eq('message_type', 'vendor');
+      return data || [];
+    },
+  });
+}
+
+// Web parity: hooks/useContactSubmissions.ts — the submissions list plus
+// status/admin_notes/resolved_at updates.
+export interface ContactSubmission {
+  id: string;
+  name: string;
+  email: string;
+  phone: string | null;
+  subject: string | null;
+  message: string;
+  inquiry_type: string | null;
+  status: string;
+  admin_notes: string | null;
+  created_at: string;
+}
+
+export function useAdminContactSubmissions() {
+  return useQuery({
+    queryKey: ['admin-contact-submissions'],
+    queryFn: async (): Promise<ContactSubmission[]> => {
+      const { data, error } = await supabase
+        .from('contact_submissions')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+  });
+}
