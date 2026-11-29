@@ -340,3 +340,95 @@ export function useAdminContactSubmissions() {
     },
   });
 }
+
+// Web parity: views/admin/logistics/LogisticsPartnersPage.tsx —
+// logistics_companies enriched with the onboarding bizdev's name.
+export interface AdminLogisticsCompany {
+  id: string;
+  company_name: string;
+  verification_status: string;
+  is_active: boolean;
+  onboarded_by: string;
+  onboarded_by_name: string;
+  created_at: string;
+}
+
+export function useAdminLogisticsCompanies() {
+  return useQuery({
+    queryKey: ['admin-logistics-companies'],
+    queryFn: async (): Promise<AdminLogisticsCompany[]> => {
+      const { data, error } = await supabase
+        .from('logistics_companies')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      const ids = [...new Set((data || []).map((c) => c.onboarded_by).filter(Boolean))];
+      const nameMap = new Map<string, string>();
+      if (ids.length) {
+        const { data: bd } = await supabase
+          .from('bizdev_profiles')
+          .select('user_id, full_name')
+          .in('user_id', ids);
+        (bd || []).forEach((b) => nameMap.set(b.user_id, b.full_name));
+      }
+      return (data || []).map((c) => ({
+        id: c.id,
+        company_name: c.company_name || 'Unknown',
+        verification_status: c.verification_status || 'pending',
+        is_active: !!c.is_active,
+        onboarded_by: c.onboarded_by || '',
+        onboarded_by_name: nameMap.get(c.onboarded_by) || '—',
+        created_at: c.created_at,
+      }));
+    },
+  });
+}
+
+// Web parity: hooks/admin/useDealSettlements.ts — admin_deal_transactions
+// RPC with the same payout_status derivation.
+export interface AdminDealRow {
+  deal_id: string;
+  customer_name: string | null;
+  payment_status: string;
+  deal_status: string;
+  payout_status: 'paid' | 'pending_payment' | 'unsettled' | 'not_yet_eligible';
+  total_paid: number;
+}
+
+export function useAdminDealTransactions(dealType: 'group_buy' | 'price_lock') {
+  return useQuery({
+    queryKey: ['admin-deal-transactions', dealType],
+    queryFn: async (): Promise<AdminDealRow[]> => {
+      const { data, error } = await supabase.rpc('admin_deal_transactions', {
+        p_deal_type: dealType,
+      });
+      if (error) throw error;
+      const rows = (data || []) as any[];
+      const smeIds = [...new Set(rows.map((r) => r.sme_id).filter(Boolean))] as string[];
+      const smeMap = new Map<string, string>();
+      if (smeIds.length) {
+        const { data: smes } = await supabase
+          .from('sme_profiles')
+          .select('user_id, business_name')
+          .in('user_id', smeIds);
+        (smes || []).forEach((s) => smeMap.set(s.user_id, s.business_name));
+      }
+      return rows.map((r) => {
+        const dealCompleted = r.deal_status === 'completed';
+        const eligible = dealType === 'price_lock' ? r.payment_status === 'fully_paid' : true;
+        let payout_status: AdminDealRow['payout_status'];
+        if (!dealCompleted || !eligible) payout_status = 'not_yet_eligible';
+        else if (!r.settlement_id) payout_status = 'unsettled';
+        else payout_status = r.settlement_status === 'paid' ? 'paid' : 'pending_payment';
+        return {
+          deal_id: r.deal_id,
+          customer_name: smeMap.get(r.sme_id) ?? null,
+          payment_status: r.payment_status,
+          deal_status: r.deal_status,
+          payout_status,
+          total_paid: Number(r.total_paid || 0),
+        };
+      });
+    },
+  });
+}
