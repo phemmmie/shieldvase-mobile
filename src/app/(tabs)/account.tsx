@@ -176,6 +176,14 @@ export default function AccountScreen() {
         </View>
       )}
 
+      {userType === 'admin' && (
+        <View style={styles.card}>
+          <Row icon="shield-outline" label="Admin Dashboard" onPress={() => router.push('/admin' as any)} />
+          <Row icon="cart-outline" label="Orders" onPress={() => router.push('/admin/orders' as any)} />
+          <Row icon="storefront-outline" label="Vendors" onPress={() => router.push('/admin/vendors' as any)} />
+        </View>
+      )}
+
       <View style={styles.card}>
         <Row icon="notifications-outline" label="Notifications" onPress={() => router.push('/notifications')} />
         <Row icon="location-outline" label="Delivery addresses" onPress={() => router.push('/addresses')} />
