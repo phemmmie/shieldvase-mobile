@@ -2,9 +2,15 @@
 
 A chronological export of every user prompt that drove the development of this application, collected from the Devin CLI session transcripts on the development machine (`AppData/Roaming/devin/cli/summaries`).
 
-**77 prompts across 14 sessions · Nov 19 – Nov 26, 2026**
+**116 prompts across 21 sessions · Nov 19 – Nov 30, 2026**
 
 > **Note on dating:** transcripts do not record per-message timestamps, so prompts are grouped by the date of the session-summary file they appear in, in order within each session. Sessions resumed across days (and any prompts re-pasted as context) appear under the date the session was last saved. Pasted terminal output is kept inside code blocks; QR-code art and a duplicated resumed session were removed, and one pasted access token was redacted.
+
+> **Reading this document:** each prompt is quoted as sent. From **Nov 27** onward, entries also carry:
+> - **Intent** — what the user was trying to achieve
+> - **Outcome** — what was actually implemented (commits / OTA update groups / screens), so any entry can be traced to shipped code
+>
+> Note that several "sessions" are resume-checkpoint files of one continuous conversation (Devin writes a new `history_*.md` each time a session is resumed) — they are grouped under the logical session they belong to. One session (`eaffdbb8`, Nov 28) ran in the **web** repo (`shieldvase-marketplace`, not mobile) and is flagged accordingly.
 
 ---
 
@@ -902,6 +908,288 @@ A chronological export of every user prompt that drove the development of this a
 #### Prompt 1
 
 > export all the prompts used for the development of this mobile application to a .md file well formatted and structured by date and prompt onthe docs/ folder
+
+**Intent:** produce this document.
+**Outcome:** `docs/DEVELOPMENT_PROMPTS.md` created (this file).
+
+---
+
+## 2026-11-27 & 2026-11-28 — Parity wrap-up, missing routes & link audit
+
+> Sessions `038d5174c02d4293` → `0f04092835ef4e8d`, plus ~20 small resume-checkpoint summaries (`fa8a1766591141ce`, `4ba44c4113e94939`, `eb71f8d7c7ed447d`, `36e81e4cdb5443f4`, `14ea7718657143a5`, `d4bf83720bc944c7`, `f259702ff68040e2`, `6aa7e2d5b4bc4f14`, `a9fca27796e94d73`, `8f6305d7afcc475c`, `0db5aba5945a4dde`, `d93c280ce23248c7`, `b1fce848def34635`, `b690ea1978344bce`, `ffdff81541624ae7`, `15f1f7517d7d4d85`, `64d79e186d284e7f`, `4c849bd1fadf4852`, `63a8cac82ad64035`, …) that contain no new prompts — one conversation resumed repeatedly across two days while `/podcast/[slug]` and the remaining routes were finished.
+
+#### Prompt 1
+
+> plesae proceed with the relevant implementation
+
+**Intent:** resume the Phase 2.2 port (`/podcast/[slug]` episode detail).
+**Outcome:** `src/app/podcast/index.tsx` + `src/app/podcast/[slug].tsx` with `src/features/podcast/{api,queries,types}.ts`; commit `05c8247`, OTA published (after clearing a corrupt bunx cache that broke `eas update`).
+
+#### Prompt 2
+
+> please continue. just proceed with one step after another.e what is the name of the file where all the phased plan are stored?
+
+**Intent:** keep stepping through the plan; locate the tracking doc.
+**Outcome:** answered — `docs/PAGE_PARITY_PLAN.md` is the phase tracker (created earlier that day).
+
+#### Prompt 3
+
+> Also, be pushing changes after the completion of each phase to production
+
+**Intent:** standing instruction — every finished phase must be committed, pushed to `main`, and OTA-published to the production channel.
+**Outcome:** adopted as the workflow for all subsequent phases (`git push` + `eas update --branch main --environment production` per batch).
+
+#### Prompt 4
+
+> please continue
+
+**Outcome:** remaining "missing" routes ported — `/about` completion, `/order-success/[orderId]` (commit `bf1deb1`), group-buy/price-lock marketing pages, `/sme/support`.
+
+#### Prompt 5
+
+> is there anything pending in implementation from all those phases?
+
+**Intent:** inventory check — is every planned route done?
+**Outcome:** audit confirmed no pages remained unimplemented; moved to link audit.
+
+#### Prompt 6
+
+> thoroughly review all papges/screen and sections/subsections on the mobile application and ensure that there are no reference to any shieldvase.io/** link that all pages are created on the mobile application and proper
+
+**Intent:** zero external `shieldvase.io` navigation — everything must be a native route.
+**Outcome:** full external-link audit (`678ff83`): home podcast cards → `/podcast/[slug]`, contact card → `/contact`, "Load More" → `/guides`, `/prices` links → new `/calculators` suite (`/calculators` + cement/blocks/building-cost, with `blocks.ts`/`concrete.ts` calc libs ported). Remaining `shieldvase.io` strings left only where legitimately external (`mailto:`, `wa.me`, share URLs).
+
+---
+
+## 2026-11-28 — Session `eaffdbb8de844273` (web repo — Location Optimisation)
+
+> **Context note:** this session ran in `shieldvase-marketplace` (the Next.js web app), implementing `docs/LOCATION_OPTIMISATION_PLAN.md` — vendor-distance checkout matching. Included here because its admin surface (`/admin/location-optimisation`) later entered the mobile parity scope (Phase 7), and it establishes context the mobile port relies on.
+
+#### Prompt 1
+
+> These are the output of the 3 migration scripts
+
+**Intent:** share migration script results for review.
+**Outcome:** geo backfill migrations reviewed; provider-switchable geocoding (free-first) wired.
+
+#### Prompt 2
+
+> npx supabase gen types typescript --project-id dvkghqvouictqsntppaq > src/integrations/supabase/types.ts
+
+**Intent:** regenerate Supabase types after the migrations.
+**Outcome:** `types.ts` regenerated; generated-type `tsc` errors fixed to unblock Phases 0–5.
+
+#### Prompt 3
+
+> okay, since it is not blocking anything. let us proceed with the next phase implementation
+
+#### Prompt 4
+
+> Does this mean it has been completed?
+
+#### Prompt 5
+
+> are we still following the phased-plan implementation from the LOCATION_OPTIMISATION_PLAN.md document?
+
+#### Prompt 6
+
+> okay, please continue
+
+#### Prompt 7
+
+> what phase are we currently?
+
+#### Prompt 8
+
+> Okay, what do I need to do?
+
+#### Prompt 9
+
+> login to the admin dashboard?
+
+**Intent (3–9):** keep moving through the phased plan and learn how to verify it hands-on.
+**Outcome:** Phases 0–5 shipped — geo reference data + backfill, geolocation infra, geocoding pipeline, matching engine, checkout integration, and the admin `/admin/location-optimisation` dashboard (Overview KPIs / Coverage map / Insights / Settings).
+
+#### Prompt 10
+
+> I can see the updates on - /admin/location-optimisation
+
+#### Prompt 11
+
+> Hi, there! I am currently testing the Vendor Pin-drop functionality you listed
+
+#### Prompt 12
+
+> I noticed on the /vendor/settings page - The Basic Information and Location Information sections on the /vendor/settings page does not seem to have a save changes functionality. but other sections have.
+
+**Intent (10–12):** live QA of the new feature; report a UX gap.
+**Outcome:** save-changes buttons added to the two vendor settings sections; pin-drop verified.
+
+#### Prompt 13
+
+> I can confirm that these tests I just concluded matches what was expected on the SME, Vendor and Admin dashboards
+
+**Intent:** sign-off — all three dashboards behave as designed.
+**Outcome:** V1 accepted; committed.
+
+#### Prompt 14
+
+> proceed with relevant commit messages. what phase are we in based on the LOCATION_OPTIMIUSATION_PLAN document?
+
+#### Prompt 15
+
+> okay, let's proceed with the reelvant implementation for V2. Ensure that it does not affect the existing structure for v1
+
+**Intent:** commit V1, then start V2 without regressing it.
+**Outcome:** V2 implemented behind the V1 structure (location-optimisation complete on web; mobile port queued under admin Phase 7).
+
+---
+
+## 2026-11-28 — Session `c25721acbf164600` — Parity polish + all out-of-scope dashboards
+
+#### Prompt 1
+
+> proceed with the relevant implementation of these parity-review polish (catalog marketplace views vs web, cart/checkout/orders, deals join flows, rewards/saved comparisons) and the out-of-scope dashboards ( / vendor/* , /admin/* , /bizdev/* , SEO landers)
+>
+> Also, has these changes been pushed to production and deployed on Expo? I want to start testing and checking different screens on the APK file
+
+**Intent:** close remaining parity gaps across the whole app, ship every dashboard web has, and get a testable APK.
+**Outcome:**
+- Parity polish — `DealsBanner` + `CrossCategorySearch` added to all 5 marketplace views; `MarketplaceCard` deal badges (Group Buy / Price Lock), wishlist heart, dispatch window (`getDispatchRange`), `useUserPriceLockStatus`, variant-axis checks; order detail gained the web tracking block (status stepper, next-step hints, issue card, carrier/ETA fields). Commits `f3024b1`, `335dd36`.
+- Vendor suite — 16 screens under `/vendor/*` (hub, orders with `vendor_update_order_status` RPC, group-buy/price-lock lists, inventory +/-, RFQ accept/decline, messages, refer-earn, analytics, storefront, categories, product-management, shipping-partners, invoices, settlements, settings). Commit `4bd6930`, OTA `d199682a`.
+- Rewards/saved — `/sme/rewards` 6-tab dashboard (wallet, referrals, projects, ledger + project-intro modal) and `/saved` upgraded to WishlistContent parity (Individual/Bulk tabs, search, notes, stock alerts, add-to-cart). Commit `9a8b5e5`.
+- APK — `preview` channel repointed `preview` → `main`; build `f913bc19` delivered (`expo.dev/artifacts/eas/U4_hiLib...apk`).
+
+#### Prompt 2
+
+> please continue
+
+**Outcome:** the vendor suite landed in this stretch (above).
+
+#### Prompt 3
+
+> let us proceed with the relevant implementation of the business developer dashboard
+>
+> PLEASE ENSURE THAT YOU VIEW EACH PAGE/SCREEN/COMPONENT CURRENTLY EXISTING ON the shieldvase-marketplace page. you are not creating any new design or workflow on the shieldvase-mobile application. you are customising the shieldvase-mobile application to be mobile responsive and easy to use based on the existing structure of the shieldvase-marketplace application
+
+**Intent:** port `/business-developer/*` faithfully — strict web parity, mobile-adapted only.
+**Outcome:** 15 bizdev screens — dashboard hub, vendors list/applications/onboard (`register-vendor` edge fn + silent geo), verifications, orders + detail (`bizdev_update_order_logistics`), products + add, logistics partners + onboard (`bizdev_onboard_logistics_partner` RPC), analytics, help, settings with `bizdev_field_permissions` gating + `bizdev_access_log`; plus `/bizdev/register` invite-gated signup (`bizdev_invitations` token → `register-bizdev` + `send-welcome-email`). Commits `7c7c155`, `57d71ea`; OTA `7f86a0e2`.
+
+#### Prompt 4
+
+> please continue
+
+**Outcome:** SEO landers — discovered only 4 exist on web (not ~20): `/agriculture/poultry`, `/agriculture/chicken-feed`, `/agriculture/fish-feed`, `/metals/mild-steel` (all ported; mild-steel "View Details" deep-links to the real catalog since web's detail route doesn't exist). Commit `fc92877`, OTA `0918882a`. Then admin phase 1 — hub + orders + vendors (`3abf1ba`, OTA `e0a0cccd`).
+
+#### Prompt 5
+
+> please continue
+
+**Outcome:** admin phase 2 — suspended vendors, messages, contact submissions (`625501a`, OTA `c0a103c1`).
+
+#### Prompt 6
+
+> please continue
+
+**Outcome:** admin phase 3 — logistics partners, deal settlements (`eb6f548`, OTA `d45d32fa`).
+
+#### Prompt 7
+
+> okay, use a fresh session then
+
+**Intent:** continue admin work in a new session to reset context.
+**Outcome:** handoff written into `docs/PAGE_PARITY_PLAN.md` (commit `0911c61`) — phases 4–6 scoped with data-layer pointers; the `devin-shieldvase-mobile --resume` workflow confirmed (`--continue` jumps to most recent, `devin list` browses).
+
+---
+
+## 2026-11-29 — Session `8cb07975ae6242d7` → `41ff5a1e2ca44be6` — Admin Phase 4
+
+#### Prompt 1
+
+> continue admin phase 4 from docs/PAGE_PARITY_PLAN.md
+
+**Intent:** pick up the admin panel where the previous session left off.
+**Outcome:** full payments suite + order disputes — `/admin/payments` dashboard, processing, refunds, history, charges (charges & remittances), reconciliation (vendor ledger / item breakdown / settlements / gateway sync), deals payouts, `/admin/disputes` (~7,000 lines incl. `src/features/admin/payments.tsx` shared UI + ~1,300 lines of hooks). Commit `1be5f09` pushed; OTA `675539c1` published later (verified in the next session — the publish step had been missed before the session ended).
+
+---
+
+## 2026-11-29 — Session `cd3242acbcff4bb5` — Admin Phase 6
+
+#### Prompt 1
+
+> continue admin phase 6 from docs/PAGE_PARITY_PLAN.md
+
+**Intent:** run the biggest remaining admin phase.
+**Outcome:** `8e5a333` — logistics tracking/issues (web ships mock data — ported as placeholder parity), bizdev admin (`/admin/bizdev` invitations + `send-bizdev-invitation` edge fn, `/monitoring` onboarding + order ops + field activity with haversine geo-match, `/analytics`, `/vendors`), analytics (`revenue` w/ CSV export, `engagement` DAU/MAU/retention/carts, `vendors`), `/admin/reports`, `/admin/activity` + `/activity-orders` + `/phone-lookup`, `/admin/team` (member editor + photo upload), `/admin/data-protection` (field-permission matrix + access log + privacy notice), `/admin/data-migration` (construction seeder), bot-ops (`/admin/bot-ops` + `/conversations` + `/errors` + `/intents`). New data layer: `paginated.ts`, `bizdev.ts`, `analytics.ts`, `activity.ts`, `botops.ts`, `team.ts`, `dataProtection.ts`, `geo.ts`, `activityEvents.ts`, `charts.tsx`, `Pagination.tsx`, `ActivityLogView.tsx`, `data/constructionProducts.ts`, `utils/time.ts`.
+
+---
+
+## 2026-11-29 → 2026-11-30 — Session `2ae32a3e66004a7e` (this session) — Phase 4 verify, Phase 5, splash-hang hotfix
+
+#### Prompt 1
+
+> Hi, there! here's an issue. I opened a new session and ran this command you gave, "continue admin phase 4 from docs/PAGE_PARITY_PLAN.md" but I currently do not know if the operation was complete. Also, since the command for this current session - is full - devin-shieldvase-mobile --resume I still want to be able to use this command to switch to a new session to keep track of context and conversations
+
+**Intent:** verify the other session's Phase-4 work actually shipped; keep the `--resume` session-switching workflow.
+**Outcome:** Phase 4 confirmed committed+pushed (`1be5f09`) but its OTA publish was missed — published it (`675539c1`). Explained `--resume` (interactive picker), `--continue` (most recent), `devin list`.
+
+#### Prompt 2
+
+> okay, so what is pending from the PAGE_PARITY_PLAN.md document?
+
+**Intent:** remaining-work inventory.
+**Outcome:** answered — everything done except admin phases 5–6 (~47 routes) + deferred `/s/[code]`/`/v/[code]` shortlinks.
+
+#### Prompt 3
+
+> please proceed with relevant changes on this session
+
+**Intent:** implement admin Phase 5 here.
+**Outcome:** `d0fb99e`, OTA `07c09c42` — `/admin/unified-products` (4 tabs: active/pending/deactivated/vendor-listed, `v_unified_product_pricing`, approve/deactivate/`marketplace_visible`/delete), `/admin/products`, `/admin/media` (S3 library via `s3-media-manager`: product/static/browse modes, delete + presigned PUT upload), `/admin/faq` (categories+items CRUD, 14-icon picker, visibility), `/admin/guides` (list/new/edit via `GuideForm`), `/admin/orders` row actions (edit-delivery + notify sheets mirroring OrderEditDialog/OrderNotifyDialog).
+
+#### Prompt 4
+
+> please proceed with relevant implementation in a fresh session
+
+#### Prompt 5
+
+> okay, share a command that I can use to implement in a new session
+
+**Intent:** hand off Phase 6 to a new session.
+**Outcome:** plan doc updated (`4fe42e8`); provided the handoff command "continue admin phase 6 from docs/PAGE_PARITY_PLAN.md".
+
+#### Prompt 6
+
+> The production APK hangs forever on the splash/logo screen on launch — nothing ever renders. Diagnose and fix. […established facts: splash gate + ON_LOAD OTA + eas profiles…] Please check: (1) whether an eas update was pushed after the APK build, (2) which profile the APK used, (3) adb logcat for the real crash, and (4) harden the splash gate
+
+**Intent:** fix the production hang.
+**Outcome:** root cause found — `expo-clipboard` was added to `package.json` after the APK build commit `2c3d663`, so the binary lacked the `ExpoClipboard` native module and every post-build OTA bundle crashed at import (3 call sites). Fix `efd6e5b`, OTA `5fb70582`: lazy-require `src/utils/clipboard.ts` wrapper (no-op on old binaries) + hardened splash gate (`useFonts` error now unblocks; 10s watchdog force-hide). Old APK self-heals on relaunch via OTA.
+
+#### Prompt 7
+
+> please continue
+
+**Outcome:** the hotfix above was completed and published in this stretch.
+
+#### Prompt 8
+
+> rebuild the APK
+
+**Intent:** fresh binary containing `expo-clipboard` + all current code.
+**Outcome:** build `aadc7232` (preview profile, channel preview→main, commit `efd6e5b`) → `https://expo.dev/artifacts/eas/cGtdAsSYMGbCw0lJb7xaU4KVaK-Q7md6uf1T-ZNvluU.apk`.
+
+#### Prompt 9
+
+> Hi, there! what file still holds all the list of prompts used on this application?
+
+**Outcome:** answered — `docs/DEVELOPMENT_PROMPTS.md` (this file), a static snapshot of the CLI summaries.
+
+#### Prompt 10
+
+> okay, please update it to include most recent prompts and cross check to ensure that the file contains all the prompts and conversation context used in building this shieldvase marketplace mobile application - ensure it is readable and understandable by the tech team and something that can be inferred (this means - what the prompt was, the intent, and the implementation) - can you format it in PDF sTYLE or I have to use the devin interface?
+
+**Intent:** bring this document current with prompt→intent→outcome traceability.
+**Outcome:** this update — 39 prompts across 7 logical sessions (Nov 27–30) appended with Intent/Outcome annotations; header + format legend added; verified against the summaries directory that no shieldvase-mobile session lacks coverage (Nov 26–27 small files are resume checkpoints of covered sessions; the one web-repo session is flagged).
 
 ---
 
