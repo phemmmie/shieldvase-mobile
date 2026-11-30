@@ -60,11 +60,11 @@ function AuthGate() {
       <Stack.Screen name="onboarding" options={{ headerShown: false }} />
       <Stack.Screen
         name="(auth)/sign-in"
-        options={{ title: 'Sign in', presentation: 'modal' }}
+        options={{ title: 'Sign in' }}
       />
       <Stack.Screen
         name="(auth)/sign-up"
-        options={{ title: 'Create account', presentation: 'modal' }}
+        options={{ title: 'Create account' }}
       />
       <Stack.Screen
         name="(auth)/verify-email"

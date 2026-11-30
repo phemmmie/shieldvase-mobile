@@ -14,6 +14,12 @@ export type RegisterInput = {
   fullName?: string;
   phone?: string;
   userType?: 'sme' | 'vendor';
+  businessName?: string;
+  businessCategory?: string;
+  country?: string;
+  state?: string;
+  latitude?: number | null;
+  longitude?: number | null;
 };
 
 /** Web parity: rpc email_is_registered pre-check → signUp with metadata. */
@@ -36,6 +42,12 @@ export async function register(input: RegisterInput) {
         full_name: input.fullName?.trim() || undefined,
         phone: input.phone?.trim() || undefined,
         user_type: input.userType ?? 'sme',
+        business_name: input.businessName?.trim() || undefined,
+        business_category: input.businessCategory || undefined,
+        country: input.country || undefined,
+        state: input.state || undefined,
+        latitude: input.latitude ?? undefined,
+        longitude: input.longitude ?? undefined,
       },
     },
   });
@@ -87,18 +99,19 @@ export async function sendPasswordReset(email: string) {
 const OAUTH_REDIRECT = 'shieldvase://auth/callback';
 
 /**
- * Google OAuth — Expo pattern: get the provider URL with skipBrowserRedirect,
+ * Social OAuth — Expo pattern: get the provider URL with skipBrowserRedirect,
  * run it through the system auth session, then exchange the returned code.
+ * Web parity: SocialAuthButtons.tsx supports google + facebook.
  */
-export async function signInWithGoogle(): Promise<{ error: Error | null }> {
+async function signInWithOAuthProvider(provider: 'google' | 'facebook'): Promise<{ error: Error | null }> {
   const redirectTo = OAUTH_REDIRECT;
 
   const { data, error } = await supabase.auth.signInWithOAuth({
-    provider: 'google',
+    provider,
     options: {
       redirectTo,
       skipBrowserRedirect: true,
-      queryParams: { access_type: 'offline', prompt: 'consent' },
+      queryParams: provider === 'google' ? { access_type: 'offline', prompt: 'consent' } : undefined,
     },
   });
   if (error || !data?.url) return { error: error ?? new Error('No OAuth URL returned') };
@@ -117,6 +130,9 @@ export async function signInWithGoogle(): Promise<{ error: Error | null }> {
   const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
   return { error: exchangeError };
 }
+
+export const signInWithGoogle = () => signInWithOAuthProvider('google');
+export const signInWithFacebook = () => signInWithOAuthProvider('facebook');
 
 /** Exchange a code from any auth deep link (OAuth, recovery, magic link). */
 export async function exchangeCodeFromUrl(url: string) {
