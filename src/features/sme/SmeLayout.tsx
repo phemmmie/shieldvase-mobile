@@ -52,6 +52,7 @@ const isActiveHref = (pathname: string, href: string) =>
   pathname === href || pathname.startsWith(href + '/');
 
 const titleForPath = (pathname: string) => {
+  if (isActiveHref(pathname, '/sme/dashboard')) return 'SME Dashboard';
   const item = [...SME_MENU]
     .sort((a, b) => b.href.length - a.href.length)
     .find((i) => isActiveHref(pathname, i.href));
@@ -194,6 +195,11 @@ export function SmeShell({ children }: { children: React.ReactNode }) {
           >
             <Ionicons name="menu" size={22} color={colors.text} />
           </Pressable>
+          {router.canGoBack() && (
+            <Pressable onPress={() => router.back()} hitSlop={10} style={styles.menuButton}>
+              <Ionicons name="chevron-back" size={22} color={colors.text} />
+            </Pressable>
+          )}
           <Text style={styles.topTitle} numberOfLines={1}>
             {title}
           </Text>
