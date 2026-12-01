@@ -8,6 +8,14 @@ import { useAuth } from '@/features/auth/AuthContext';
 import { LoadingState } from '@/components/States';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 
+// Web parity: the signed-in user's dashboard is the navigation hub.
+const ROLE_DASHBOARD: Record<string, { label: string; href: string }> = {
+  admin: { label: 'Admin Dashboard', href: '/admin' },
+  business_developer: { label: 'BizDev Dashboard', href: '/business-developer' },
+  vendor: { label: 'Vendor Dashboard', href: '/vendor' },
+  sme: { label: 'SME Dashboard', href: '/sme/dashboard' },
+};
+
 function Row({
   icon,
   label,
@@ -130,59 +138,25 @@ export default function AccountScreen() {
         </View>
       </View>
 
+      {/* Web parity: no role-nav menu here — web has no /account page; the
+          role dashboard IS the hub (sidebar + dynamic content). This tab is
+          only profile + account actions, with a single dashboard entry. */}
+      {!!ROLE_DASHBOARD[userType ?? ''] && (
+        <View style={styles.card}>
+          <Row
+            icon="grid-outline"
+            label={ROLE_DASHBOARD[userType ?? ''].label}
+            onPress={() => router.push(ROLE_DASHBOARD[userType ?? ''].href as any)}
+          />
+        </View>
+      )}
+
       <View style={styles.card}>
         <Row icon="receipt-outline" label="Orders" onPress={() => router.push('/(tabs)/orders')} />
         <Row icon="cart-outline" label="Cart" onPress={() => router.push('/(tabs)/cart')} />
         <Row icon="pricetags-outline" label="My deals" onPress={() => router.push('/deals' as any)} />
         <Row icon="heart-outline" label="Saved products" onPress={() => router.push('/saved')} />
       </View>
-
-      {userType === 'sme' && (
-        <View style={styles.card}>
-          <Row icon="briefcase-outline" label="SME Dashboard" onPress={() => router.push('/sme' as any)} />
-          <Row icon="document-text-outline" label="Quotations" onPress={() => router.push('/sme/quotations' as any)} />
-          <Row icon="documents-outline" label="Invoices" onPress={() => router.push('/sme/invoices' as any)} />
-          <Row icon="card-outline" label="Credit Facility" onPress={() => router.push('/sme/credit' as any)} />
-          <Row icon="bar-chart-outline" label="Reports" onPress={() => router.push('/sme/reports' as any)} />
-          <Row icon="boat-outline" label="Shipments" onPress={() => router.push('/sme/shipments' as any)} />
-          <Row icon="settings-outline" label="Business Settings" onPress={() => router.push('/sme/settings' as any)} />
-          <Row icon="help-circle-outline" label="Contact Support" onPress={() => router.push('/sme/support' as any)} />
-        </View>
-      )}
-
-      {userType === 'vendor' && (
-        <View style={styles.card}>
-          <Row icon="storefront-outline" label="Vendor Dashboard" onPress={() => router.push('/vendor' as any)} />
-          <Row icon="cart-outline" label="Orders" onPress={() => router.push('/vendor/orders' as any)} />
-          <Row icon="cube-outline" label="Product Management" onPress={() => router.push('/vendor/product-management' as any)} />
-          <Row icon="server-outline" label="Inventory" onPress={() => router.push('/vendor/inventory' as any)} />
-          <Row icon="list-outline" label="RFQ Management" onPress={() => router.push('/vendor/rfq' as any)} />
-          <Row icon="wallet-outline" label="Settlements" onPress={() => router.push('/vendor/settlements' as any)} />
-          <Row icon="gift-outline" label="Refer & Earn" onPress={() => router.push('/vendor/refer-earn' as any)} />
-          <Row icon="settings-outline" label="Settings" onPress={() => router.push('/vendor/settings' as any)} />
-        </View>
-      )}
-
-      {userType === 'business_developer' && (
-        <View style={styles.card}>
-          <Row icon="briefcase-outline" label="BizDev Dashboard" onPress={() => router.push('/business-developer' as any)} />
-          <Row icon="people-outline" label="My Vendors" onPress={() => router.push('/business-developer/vendors' as any)} />
-          <Row icon="cart-outline" label="Order Management" onPress={() => router.push('/business-developer/orders' as any)} />
-          <Row icon="cube-outline" label="Products" onPress={() => router.push('/business-developer/products' as any)} />
-          <Row icon="bus-outline" label="Logistics Partners" onPress={() => router.push('/business-developer/logistics' as any)} />
-          <Row icon="clipboard-outline" label="Verifications" onPress={() => router.push('/business-developer/verifications' as any)} />
-          <Row icon="bar-chart-outline" label="Analytics" onPress={() => router.push('/business-developer/analytics' as any)} />
-          <Row icon="settings-outline" label="Settings" onPress={() => router.push('/business-developer/settings' as any)} />
-        </View>
-      )}
-
-      {userType === 'admin' && (
-        <View style={styles.card}>
-          <Row icon="shield-outline" label="Admin Dashboard" onPress={() => router.push('/admin' as any)} />
-          <Row icon="cart-outline" label="Orders" onPress={() => router.push('/admin/orders' as any)} />
-          <Row icon="storefront-outline" label="Vendors" onPress={() => router.push('/admin/vendors' as any)} />
-        </View>
-      )}
 
       <View style={styles.card}>
         <Row icon="notifications-outline" label="Notifications" onPress={() => router.push('/notifications')} />

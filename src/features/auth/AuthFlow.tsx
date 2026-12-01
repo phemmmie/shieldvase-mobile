@@ -45,9 +45,9 @@ import { colors, radius, spacing, typography } from '@/theme';
 // mobile route names.
 const DASHBOARD_PATHS: Record<string, string> = {
   admin: '/admin',
-  business_developer: '/bizdev',
+  business_developer: '/business-developer',
   vendor: '/vendor',
-  sme: '/sme',
+  sme: '/sme/dashboard',
 };
 const ROLE_PRIORITY = ['admin', 'business_developer', 'vendor', 'sme'] as const;
 const resolveDashboardPath = (roles: readonly string[]): string => {
