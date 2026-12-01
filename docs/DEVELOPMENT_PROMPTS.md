@@ -1193,3 +1193,43 @@ A chronological export of every user prompt that drove the development of this a
 
 ---
 
+
+## PART 3B — Dec 1, 2026 — Page Parity Revamps
+
+#### Prompt 1
+
+> ...we are going to be taking this step by step, page/screen by screen for relevant implementation throughout the mobile application. starting with the existing content and design of the login/signup page ... completely different in style, design, theme, content AND EVERYTHING of the original single source of truth on the shieldvase-marketplace application - fix this. the signup/login page on the mobile application should be on a page compared to the signup/login on the shieldvase-marketplace application currently on a modal / everything regarding content, style, etc ... should be inspired and replicated ... with a focus on mobile responsiveness and useability
+
+**Intent:** replace the invented mobile auth UI with a faithful port of the web `AuthModal` flow, as full pages.
+**Outcome:** `src/features/auth/AuthFlow.tsx` — login (forgot-password + OTP sub-views, social buttons, role-based 3s redirect), user-type selection, register (strength meter, country→state pickers, phone/email uniqueness), success view; `registerData.ts` verbatim port; Facebook OAuth added. Commit `14d713c`, OTA `9bec5313`. GPS capture added via `expo-location` (lazy-required for old-APK safety), commit `38f731e`, OTA `be24d465` + new APK build `5d218453`.
+
+#### Prompt 2
+
+> ...starting with this /onboarding page. it is completely different from the web application ... Revamp the /onboarding page to have a semblance of the web application design and style and the relevant contents and functionality about shieldvase marketplace ...
+
+**Intent:** the web app has no onboarding route — the homepage is the first-touch experience; port it.
+**Outcome:** `onboarding.tsx` rewritten to mirror `Index.tsx` — same S3 hero banners on 5s rotation under the black gradient overlay, verbatim H1/subheadline/rotating taglines, pill search → `/search`, Explore Products / Get Started CTAs, the five WhyChooseShieldVase differentiators, and the african-red→black→green CTA strip. Commit `d839d3b`, OTA `125f472f`.
+
+## PART 4 — SME STEP-BY-STEP Mobile Revamp (Dec 1, 2026)
+
+> Page-by-page parity revamp of the mobile app against the web single
+> source of truth, starting with the SME dashboard. The pattern set here
+> (shell, sidebar, `/role/*` URL namespace, verbatim web content) is the
+> template to replicate for the vendor / bizdev / admin dashboards.
+
+### Session SME-1 — `/sme/*` structure (routing, URL, sidebar, shell)
+
+#### Prompt 1
+
+> Great! Now, let us start with the SME dashboard. (Note, that this is going to be a flow of operation and based on what we achieve from the overall revamp on design and structure on the /sme/dashboard, we will replicate step by step for other dashboards - that means you should store these prompts for reference in a different section/heading (SME STEP-BY-STEP Mobile revamp) together on the development_prompts file) — if you review all the URLs for the /sme/dashboard on the shieldvase-web application, they are all connected and using this format - /sme/* let us also implement that same process. I also noticed that after I logged in as an SME, I opened the hamburger icon and selected "Dashboard" but got redirected here. the current structure and design flow of the /sme dashboard on this application IS NOT MOBILE RESPONSIVE in any way. the sidebar of the SME dashboard here should be collapsible and I should be able to see other pages content and dynamically change and select other pages - the same way the /sme/dashboard is designed on the web application - sidebar, dynamic content section, URL SHOULD BE REPLICATED HERE FOCUSED ON mobile responsiveness and reusability - we will still review other pages on the /sme/dashboard here step by step but let us start with the routing, url, sidebar and initial design structure — c:\Users\user\Desktop\sme_dashboard.png
+
+**Intent:** replicate the web `app/(dashboard)/sme` layout — shared shell with
+collapsible sidebar + dynamic content — under a `/sme/*` route namespace on
+mobile; mobile-first (drawer on phones, collapsible rail on wide screens).
+**Outcome:** new `src/features/sme/SmeLayout.tsx` (`SmeShell`, `SME_MENU`
+verbatim from web `SmeSidebar.tsx`, active-state nav, "Need Help?" card);
+`src/app/sme/_layout.tsx` wraps every SME screen in the shell; `/sme` →
+`/sme/dashboard`; added `/sme/orders`, `/sme/rfq`, `/sme/saved`,
+`/sme/group-buy`, `/sme/price-lock` as thin screens reusing the existing
+screen components — all 14 web `/sme/*` URLs now exist on mobile.
+
