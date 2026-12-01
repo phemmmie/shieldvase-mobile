@@ -530,6 +530,43 @@ function RegisterView({
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [locating, setLocating] = useState(false);
+
+  // Web parity: GeoLocationPicker — capture the device GPS fix, with the
+  // same manual lat/lng inputs as the web fallback. The module is required
+  // lazily because APKs built before expo-location was added lack the
+  // native module (a static import would crash them at module scope).
+  const captureLocation = async () => {
+    let Location: typeof import('expo-location') | null = null;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      Location = require('expo-location');
+    } catch {
+      Location = null;
+    }
+    if (!Location) {
+      show('error', 'Location is not available on this build. Enter coordinates manually.');
+      return;
+    }
+    setLocating(true);
+    try {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status !== 'granted') {
+        show('error', 'Location permission denied. Enter coordinates manually.');
+        return;
+      }
+      const pos = await Location.getCurrentPositionAsync({
+        accuracy: Location.Accuracy.Balanced,
+      });
+      set('latitude', pos.coords.latitude.toFixed(6));
+      set('longitude', pos.coords.longitude.toFixed(6));
+      show('success', 'Location captured');
+    } catch {
+      show('error', 'Could not get your location. Enter coordinates manually.');
+    } finally {
+      setLocating(false);
+    }
+  };
 
   const set = (key: keyof RegisterFormData, value: string) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -675,13 +712,18 @@ function RegisterView({
         onChange={(v) => set('state', v)}
       />
 
-      {/* Geolocation — web parity: GeoLocationPicker. expo-location isn't in
-          this binary, so the manual lat/lng inputs (web's fallback) are
-          used; the stored values feed the same signup metadata. */}
+      {/* Geolocation — web parity: GeoLocationPicker (GPS capture + manual
+          lat/lng fallback), feeding the same signup metadata. */}
       <Text style={styles.geoNote}>
         This location will be stored for future reference of your business
         location/delivery location.
       </Text>
+      <Pressable style={styles.geoButton} onPress={captureLocation} disabled={locating}>
+        <Ionicons name="locate-outline" size={16} color={colors.primary} />
+        <Text style={styles.linkText}>
+          {locating ? 'Getting your location…' : 'Use my current location'}
+        </Text>
+      </Pressable>
       <View style={styles.geoRow}>
         <View style={{ flex: 1 }}>
           <FieldLabel text="Latitude" />
@@ -1122,6 +1164,14 @@ const styles = StyleSheet.create({
   dividerText: { ...typography.micro, color: colors.textMuted, textTransform: 'uppercase' },
   socialRow: { flexDirection: 'row' },
   geoNote: { ...typography.caption, color: colors.textMuted, marginTop: spacing.sm, marginBottom: spacing.xs },
+  geoButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingVertical: spacing.xs,
+    marginBottom: spacing.xs,
+    alignSelf: 'flex-start',
+  },
   geoRow: { flexDirection: 'row' },
   geoCaptured: { ...typography.caption, color: colors.textMuted, marginBottom: spacing.sm },
   footnote: { ...typography.caption, color: colors.textMuted, textAlign: 'center', marginTop: spacing.sm },
