@@ -17,8 +17,10 @@ export const colors = {
   secondarySoft: '#E8F4EE',
   accent: '#FDB347',
   accentSoft: '#FFF4E0',
-  background: '#FFFFFF',
-  surface: '#F8F9FA',
+  // Web parity: pages sit on the warm cream bg used across
+  // shieldvase-marketplace (bg-[#FDF5E6]); cards/bars stay white.
+  background: '#FDF5E6',
+  surface: '#FFFFFF',
   surfaceAlt: '#F1F3F5',
   surfaceRaised: '#FFFFFF',
   surfaceElevated: '#FFFFFF',
