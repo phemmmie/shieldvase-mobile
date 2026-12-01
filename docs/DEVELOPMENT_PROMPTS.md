@@ -1233,3 +1233,26 @@ verbatim from web `SmeSidebar.tsx`, active-state nav, "Need Help?" card);
 `/sme/group-buy`, `/sme/price-lock` as thin screens reusing the existing
 screen components — all 14 web `/sme/*` URLs now exist on mobile.
 
+
+### Session SME-2 — `/sme/dashboard` content parity
+
+#### Prompt 2
+
+> okay, this is great! now I want us to dive into the /sme/dashboard - thoroughly review everything from display, content, functionality, operation, style, navigation, responsiveness and optimisation, EVERYTHING FOR A SEAMLESS USER EXPERIENCE — Based on all the contents and information on the /sme/dashboard identify mobile-focused loopholes and poor useability and experience that should be updated. Also ensure that all the contents existing on the /sme/dashboard here on the shieldvase-mobile application correlates and is consistent with the contetnt of the /sme/dashboard page on the shieldvase-marketplace web application
+
+**Intent:** full web-parity rewrite of the SME dashboard content —
+`views/sme/Dashboard.tsx` is the contract: header + greeting, 4 StatsCards,
+TutorialCard + ReferralCard, tabbed Active/Past orders, order-details view.
+**Outcome:** new `src/features/sme/dashboard.tsx` (`SmeDashboardScreen`,
+~700 lines): verbatim ports of `DashboardGreeting` (time-of-day icon + name
+from `contact_person || business_name`), the 4 `StatsCard`s (Confirmed
+Spend / Paid Orders / Credit Utilization / Pending Shipments, same values +
+subtexts), `TutorialCard` (blue help card → tutorial sheet / `/sme/support`),
+`ReferralCard` (referral_codes + referral_rewards + referral_clicks queries,
+`{SITE_URL}/?ref=` link, copy + native share, totals, reward rows),
+`OrdersSection` (Active/Past tabs + "Browse Products"), `MobileOrderCard`,
+and a bottom-sheet order-details modal (vendor ID, items list, Track →
+`/order/[id]`). Getting-Started tutorial modal ports all 3 web tabs (How to
+Buy / Request Quotes / Access Credit) with verbatim steps + tips. Order
+filters match web exactly (active: pending|confirmed|processing|shipped|
+in_transit|packed; past: delivered|cancelled|refunded — 5 each).
