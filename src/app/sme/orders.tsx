@@ -1,3 +1,3 @@
-// Web parity: /sme/orders — renders the shared orders screen inside the
-// SME shell (the same list the Orders tab shows, under the SME namespace).
-export { default } from '../(tabs)/orders';
+// Web parity: /sme/orders (views/sme/OrdersEnhanced.tsx) — the Orders
+// Management hub (Orders/Cart/Track/Wishlist) inside the SME shell.
+export { SmeOrdersScreen as default } from '@/features/sme/orders';

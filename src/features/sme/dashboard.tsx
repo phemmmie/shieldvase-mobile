@@ -21,6 +21,7 @@ import { Button } from '@/components/Button';
 import { copyText } from '@/utils/clipboard';
 import { useToast } from '@/components/Toast';
 import { formatNaira } from '@/utils/money';
+import { Badge, OrderCard, OrderDetailsSheet, paymentTone } from '@/features/sme/order-ui';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 
 // Web parity: views/sme/Dashboard.tsx + components/sme/dashboard/*.
@@ -36,9 +37,6 @@ import { colors, radius, shadows, spacing, typography } from '@/theme';
 /* Small helpers                                                       */
 /* ------------------------------------------------------------------ */
 
-const fmtDate = (iso: string | null | undefined) =>
-  iso ? iso.slice(0, 10) : undefined;
-const fmtTime = (iso: string | null | undefined) => (iso ? iso.slice(11, 16) : '');
 
 // Web parity: DashboardGreeting.tsx — time-of-day message + icon.
 const getTimeOfDay = () => {
@@ -63,69 +61,6 @@ function Greeting({ userName }: { userName: string }) {
       <Text style={styles.greetingText}>
         {g.msg}, {userName}!
       </Text>
-    </View>
-  );
-}
-
-/* ------------------------------------------------------------------ */
-/* Badge — maps the web's bg-*-100/text-*-800 pill pairs               */
-/* ------------------------------------------------------------------ */
-
-const BADGE_STYLES: Record<string, { bg: string; fg: string }> = {
-  amber: { bg: '#FEF3C7', fg: '#92400E' },
-  blue: { bg: '#DBEAFE', fg: '#1E40AF' },
-  emerald: { bg: '#D1FAE5', fg: '#065F46' },
-  orange: { bg: '#FFEDD5', fg: '#9A3412' },
-  green: { bg: '#DCFCE7', fg: '#166534' },
-  red: { bg: '#FEE2E2', fg: '#991B1B' },
-  purple: { bg: '#F3E8FF', fg: '#6B21A8' },
-  muted: { bg: '#F1F3F5', fg: '#6B7280' },
-};
-
-const statusTone = (status: string): string => {
-  switch (status.toLowerCase()) {
-    case 'processing':
-    case 'packed':
-    case 'confirmed':
-      return 'amber';
-    case 'shipped':
-      return 'blue';
-    case 'in transit':
-    case 'in_transit':
-      return 'emerald';
-    case 'pending':
-      return 'orange';
-    case 'delivered':
-    case 'completed':
-      return 'green';
-    case 'cancelled':
-    case 'canceled':
-    case 'failed':
-      return 'red';
-    default:
-      return 'muted';
-  }
-};
-const paymentTone = (status: string): string => {
-  switch (status.toLowerCase()) {
-    case 'paid':
-      return 'green';
-    case 'pending':
-      return 'orange';
-    case 'failed':
-      return 'red';
-    case 'refunded':
-      return 'purple';
-    default:
-      return 'muted';
-  }
-};
-
-function Badge({ text, tone }: { text: string; tone: string }) {
-  const t = BADGE_STYLES[tone] ?? BADGE_STYLES.muted;
-  return (
-    <View style={[styles.badge, { backgroundColor: t.bg }]}>
-      <Text style={[styles.badgeText, { color: t.fg }]}>{text}</Text>
     </View>
   );
 }
@@ -429,169 +364,11 @@ function ReferralCard({ userId }: { userId: string }) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Orders — web parity: OrdersSection + MobileOrderCard + details sheet*/
+/* Orders — components shared via features/sme/order-ui                 */
 /* ------------------------------------------------------------------ */
 
 const ACTIVE_STATUSES = new Set(['pending', 'confirmed', 'processing', 'shipped', 'in_transit', 'packed']);
 const PAST_STATUSES = new Set(['delivered', 'cancelled', 'refunded']);
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-function OrderCard({
-  order,
-  type,
-  onViewDetails,
-  onTrack,
-}: {
-  order: SMEOrder;
-  type: 'active' | 'past';
-  onViewDetails: () => void;
-  onTrack?: () => void;
-}) {
-  const status = cap(order.status.replace(/_/g, ' '));
-  const payment = cap(order.payment_status || 'pending');
-  return (
-    <View style={styles.orderCard}>
-      <View style={styles.orderTopRow}>
-        <View style={{ flex: 1, minWidth: 0 }}>
-          <Text style={styles.fieldLabel}>Order Number</Text>
-          <Text style={styles.orderNumber} numberOfLines={1}>{order.order_number}</Text>
-        </View>
-        {type === 'active' && <Badge text={status} tone={statusTone(order.status)} />}
-      </View>
-
-      <View style={styles.orderGrid}>
-        <View style={styles.orderCell}>
-          <Text style={styles.fieldLabel}>Product</Text>
-          <Text style={styles.orderValue} numberOfLines={1}>{order.product_name}</Text>
-        </View>
-        <View style={styles.orderCell}>
-          <Text style={styles.fieldLabel}>Vendor</Text>
-          <Text style={styles.orderValue} numberOfLines={1}>{order.vendor_name || 'N/A'}</Text>
-        </View>
-        <View style={styles.orderCell}>
-          <Text style={styles.fieldLabel}>Order Date</Text>
-          <Text style={styles.orderValue}>{fmtDate(order.created_at)} {fmtTime(order.created_at)}</Text>
-        </View>
-        <View style={styles.orderCell}>
-          <Text style={styles.fieldLabel}>{type === 'active' ? 'Expected Delivery' : 'Delivery Date'}</Text>
-          <Text style={styles.orderValue}>
-            {type === 'active'
-              ? fmtDate(order.estimated_delivery_date) || 'TBD'
-              : fmtDate(order.completed_at) || 'N/A'}
-          </Text>
-        </View>
-      </View>
-
-      {type === 'past' && (
-        <View>
-          <Text style={styles.fieldLabel}>Total Cost</Text>
-          <Text style={styles.orderTotal}>{formatNaira(order.total_amount)}</Text>
-        </View>
-      )}
-
-      <View>
-        <Text style={styles.fieldLabel}>Payment Status</Text>
-        <Badge text={payment} tone={paymentTone(order.payment_status)} />
-      </View>
-
-      <View style={styles.orderActions}>
-        <Pressable style={styles.orderBtnOutline} onPress={onViewDetails}>
-          <Text style={styles.orderBtnOutlineText}>View Details</Text>
-        </Pressable>
-        {type === 'active' && onTrack && (
-          <Pressable style={styles.orderBtnPrimary} onPress={onTrack}>
-            <Text style={styles.orderBtnPrimaryText}>Track</Text>
-          </Pressable>
-        )}
-      </View>
-    </View>
-  );
-}
-
-// Order details bottom sheet — web parity: OrdersTable's mobile modal.
-function OrderDetailsSheet({
-  order,
-  type,
-  onClose,
-  onTrack,
-}: {
-  order: SMEOrder | null;
-  type: 'active' | 'past';
-  onClose: () => void;
-  onTrack?: (order: SMEOrder) => void;
-}) {
-  if (!order) return null;
-  return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={styles.sheetBackdrop} onPress={onClose}>
-        <Pressable style={styles.sheet} onPress={(e) => e.stopPropagation()}>
-          <View style={styles.sheetHandle} />
-          <View style={styles.sheetHeadRow}>
-            <View>
-              <Text style={styles.sheetTitle}>Order Details</Text>
-              <Text style={styles.sheetSub}>Order Number: {order.order_number}</Text>
-            </View>
-            <Pressable onPress={onClose} hitSlop={10}>
-              <Text style={styles.sheetClose}>×</Text>
-            </Pressable>
-          </View>
-          <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
-            <View style={styles.orderGrid}>
-              <View style={styles.orderCell}>
-                <Text style={styles.fieldLabel}>Vendor ID</Text>
-                <Text style={styles.orderValue}>{order.items[0]?.vendor_text_id || 'N/A'}</Text>
-              </View>
-              <View style={styles.orderCell}>
-                <Text style={styles.fieldLabel}>Order Date</Text>
-                <Text style={styles.orderValue}>{fmtDate(order.created_at)}</Text>
-              </View>
-              <View style={styles.orderCell}>
-                <Text style={styles.fieldLabel}>Product</Text>
-                <Text style={styles.orderValue}>{order.product_name}</Text>
-              </View>
-              <View style={styles.orderCell}>
-                <Text style={styles.fieldLabel}>Status</Text>
-                <Badge text={cap(order.status.replace(/_/g, ' '))} tone={statusTone(order.status)} />
-              </View>
-              <View style={styles.orderCell}>
-                <Text style={styles.fieldLabel}>Payment</Text>
-                <Badge text={cap(order.payment_status || 'pending')} tone={paymentTone(order.payment_status)} />
-              </View>
-            </View>
-
-            {order.items.length > 0 && (
-              <View style={{ marginTop: spacing.md }}>
-                <Text style={styles.itemsTitle}>Order Items</Text>
-                <View style={styles.itemsBox}>
-                  {order.items.map((item, i) => (
-                    <View key={item.id} style={[styles.itemRow, i > 0 && styles.itemRowBorder]}>
-                      <Text style={styles.orderValue} numberOfLines={1}>{item.product_name}</Text>
-                      <View style={styles.itemMeta}>
-                        <Text style={styles.cardMuted}>Qty: {item.quantity}</Text>
-                        <Text style={styles.cardMuted}>{formatNaira(item.total_price ?? item.unit_price * item.quantity)}</Text>
-                      </View>
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
-
-            <View style={styles.sheetActions}>
-              <View style={{ flex: 1 }}>
-                <Button title="Close" variant="outline" onPress={onClose} />
-              </View>
-              {type === 'active' && onTrack && (
-                <View style={{ flex: 1 }}>
-                  <Button title="Track Shipment" onPress={() => { onTrack(order); onClose(); }} />
-                </View>
-              )}
-            </View>
-          </ScrollView>
-        </Pressable>
-      </Pressable>
-    </Modal>
-  );
-}
 
 /* ------------------------------------------------------------------ */
 /* Screen — web parity: views/sme/Dashboard.tsx                        */

@@ -1256,3 +1256,38 @@ and a bottom-sheet order-details modal (vendor ID, items list, Track →
 Buy / Request Quotes / Access Credit) with verbatim steps + tips. Order
 filters match web exactly (active: pending|confirmed|processing|shipped|
 in_transit|packed; past: delivered|cancelled|refunded — 5 each).
+
+### Session SME-3 — `/sme/orders` hub parity + header fixes
+
+#### Prompt 3
+
+> This title - "sme" on the http://localhost:8081/sme/dashboard page should be updated to SME Dashboard and my thought process is that there should be some of navigation to like previous, or next (please choose the best alternative for routing users to their previous or next pages
+
+**Intent:** correct the page title and add back navigation to the SME shell.
+**Outcome:** the "sme" title was the root Stack's own header — set
+`headerShown: false` for the `sme` group in `src/app/_layout.tsx`; the
+shell top bar now shows "SME Dashboard" on `/sme/dashboard` (section names
+elsewhere) plus a chevron-back button whenever `router.canGoBack()` —
+chosen over prev/next controls since `/sme/*` pages are siblings, not a
+sequence. Commit `37146ea`.
+
+#### Prompt 4
+
+> now let us proceed with the next page - http://localhost:8081/sme/orders and do even better revamp and optimisation on mobile first experience, useability, revamp and optimisation
+
+**Intent:** full web-parity revamp of `/sme/orders` (web
+`views/sme/OrdersEnhanced.tsx`): the "Orders Management" hub with 4 tabs —
+Orders / Cart / Track / Wishlist.
+**Outcome:** new `src/features/sme/orders.tsx` (`SmeOrdersScreen`):
+"Orders Management" header + Export (CSV via native share) + Browse
+button; 4 icon tabs (all panes mounted so tab switches preserve state).
+Orders pane: search (order # / product), status filter via bottom-sheet
+picker (web Select parity, 7 options), Active(n)/Past(n) sub-tabs, order
+cards + details sheet + Track → `/order/[id]`. Cart pane reuses the
+existing cart screen; Track pane ports `TrackOrdersContent`'s list side
+(status buckets all/pending/processing/on-the-way/delivered/issues +
+search + tracked-order cards → order route which already carries the
+full tracking detail panel); Wishlist pane reuses the saved screen.
+Shared order UI extracted to `src/features/sme/order-ui.tsx` (Badge,
+OrderCard, OrderDetailsSheet, tone helpers) consumed by both the
+dashboard orders section and this hub.
