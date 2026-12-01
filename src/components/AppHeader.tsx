@@ -53,10 +53,19 @@ const MENU_LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; route: 
   { icon: 'document-text-outline', label: 'RFQ', route: '/rfq' },
 ];
 
+// Web parity: TopNavbar's Dashboard entry resolves the signed-in user's
+// role dashboard (same map as the post-login redirect in AuthFlow).
+const DASHBOARD_PATHS: Record<string, string> = {
+  admin: '/admin',
+  business_developer: '/bizdev',
+  vendor: '/vendor',
+  sme: '/sme/dashboard',
+};
+
 export function AppHeader({ title, brand }: { title: string; brand?: boolean }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { user, signOut } = useAuth();
+  const { user, userType, signOut } = useAuth();
   const { totalItems } = useCart();
   const { unreadCount } = useNotifications(user?.id);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -153,7 +162,7 @@ export function AppHeader({ title, brand }: { title: string; brand?: boolean }) 
                   <Pressable
                     onPress={() => {
                       setMenuOpen(false);
-                      router.push('/(tabs)/account' as any);
+                      router.push((DASHBOARD_PATHS[userType ?? ''] ?? '/(tabs)/account') as any);
                     }}
                     style={styles.menuItem}
                   >
