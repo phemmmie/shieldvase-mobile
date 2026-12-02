@@ -1517,3 +1517,20 @@ deal-type tabs (All/Orders/Group Buy/Price Lock via deal_type column)
 + verbatim subtitle. `/vendor/product-management` — web's 4 tabs
 (Available Products: real `unified_products` catalog; My Products +
 Price Management: vendor list w/ search; Inventory: real stock rows).
+
+### Session VENDOR-8 — deal creation write flows
+
+#### Prompt 13
+
+> let's closeup and implement anything pending on the /vendor dashboard — focus on mobile responsiveness and useability
+
+**Audit result:** orders detail sheet, dispatch dialog, cancel,
+date filter and inventory inline stock updates were already complete.
+**Remaining gap closed:** web vendors create deals — added
+**Create Group Buy** (product picker w/ price, title, description,
+target qty, discount % → auto-computed group_buy_price, min
+participants, end date, uom chips, payment plan — exact web insert
+contract) and **Create Price Lock** (product, title, qty ≤ stock
+validation like web, max per SME, end date, locked_price = product
+price, 30-day duration). Both bottom-sheet forms invalidate their
+queries on success.
