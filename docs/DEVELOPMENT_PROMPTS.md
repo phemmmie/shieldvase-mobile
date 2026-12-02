@@ -1589,3 +1589,12 @@ already parity.
 - Prompt: /admin products subroutes — Brands (search + CRUD + usage-checked delete: vendor_products brand_id/brand + unified_products.available_brands → soft-deactivate else hard delete), Cities (CRUD + country/state from shared location data, hard delete), Categories (expandable tree, create/subcategory/edit/delete with web's dependency check blocking; metadata.field_schema editing noted web-only). Import/Export intentionally skipped — web page is demo UI (mock stats, simulated export, hardcoded history).
 - Prompt: /admin orders sub-pages — /admin/orders/active|completed|canceled reuse the shared AdminOrdersScreen via a new `fixedStatuses` prop (web status sets + mobile vocabulary), sidebar Orders group gains All/Active/Completed/Canceled leaves.
 - Prompt: /admin logistics Partner Connections (stats + bizdev/status filters + full detail sheet: lifecycle timestamps, company, fleet & capacity, dispatch/handling/compliance badge lists, rejection banner) + /admin/smes directory (sme_profiles+profiles+orders aggregate, view sheet, mailto contact) + /admin/smes/performance (quarter chips, 4 metric cards, charts/table tabs, web's verbatim useSmePerformance formulas, detail modal).
+
+## Prompt — /admin reports parity (Revenue + Performance tabs)
+Port web `ReportsAndInsights` 4-tab layout to mobile `src/app/admin/reports.tsx`:
+add Revenue tab (paid-orders daily trend w/ refunds via `useAdminRevenueTrends`,
+totals cards) and Performance tab (top-10 vendors by revenue + top-10 SMEs by
+spend, aggregated client-side from `orders` merged with `vendor_profiles`/
+`sme_profiles` — port `useTopPerformers` but omit web's `Math.random()`
+rating/loyalty placeholders). Keep existing Fulfillment + Customers sections as
+their own tabs. Web's region/category filters are UI-only — mirror that.
