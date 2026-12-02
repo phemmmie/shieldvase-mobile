@@ -1462,3 +1462,13 @@ stock-status badges + web's Reserved/Available footnote);
 **Notifications** (real `notifications` rows, type icons, "New" badge).
 Removed the pre-shell LinkRow menu (now redundant — the sidebar covers
 navigation). Reuses `useVendorInventory` + `useNotifications`.
+
+### Session VENDOR-3 — `/vendor/orders` parity gap-fill
+
+**Intent:** web `views/vendor/Orders.tsx` parity. Mobile screen already
+ported (title/subtitle verbatim, metrics grid w/ tap-filter, search,
+status tabs, advance/dispatch/cancel via vendor_update_order_status).
+**Outcome:** added the one missing piece — web `OrderFilters`'s
+exact-day date filter (`toDateString()` match) as a horizontal
+date-chip row (All dates / Today / Yesterday / last 14 days); no
+native date-picker dependency required.

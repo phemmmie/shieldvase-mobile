@@ -41,6 +41,7 @@ export default function VendorOrdersScreen() {
   const { show } = useToast();
   const ordersQuery = useVendorOrders(user?.id);
   const [search, setSearch] = useState('');
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [tab, setTab] = useState('all');
   const [selected, setSelected] = useState<VendorOrder | null>(null);
   const [dispatch, setDispatch] = useState<{ order: VendorOrder; status: string } | null>(null);
@@ -83,8 +84,11 @@ export default function VendorOrdersScreen() {
       );
     }
     if (tab !== 'all') list = list.filter((o) => o.status === tab);
+    if (selectedDate) {
+      list = list.filter((o) => new Date(o.created_at).toDateString() === selectedDate);
+    }
     return list;
-  }, [orders, search, tab]);
+  }, [orders, search, tab, selectedDate]);
 
   const handleStatusChange = (order: VendorOrder, target: string) => {
     if (target === 'cancelled') {
@@ -144,6 +148,31 @@ export default function VendorOrdersScreen() {
           onChangeText={setSearch}
         />
       </View>
+
+      {/* Web parity: OrderFilters date picker — exact-day filter */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.dateRow}>
+        <Pressable
+          onPress={() => setSelectedDate(null)}
+          style={[styles.dateChip, !selectedDate && styles.dateChipActive]}
+        >
+          <Text style={[styles.dateChipText, !selectedDate && styles.dateChipTextActive]}>All dates</Text>
+        </Pressable>
+        {Array.from({ length: 14 }, (_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          const key = d.toDateString();
+          const label = i === 0 ? 'Today' : i === 1 ? 'Yesterday' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          return (
+            <Pressable
+              key={key}
+              onPress={() => setSelectedDate(selectedDate === key ? null : key)}
+              style={[styles.dateChip, selectedDate === key && styles.dateChipActive]}
+            >
+              <Text style={[styles.dateChipText, selectedDate === key && styles.dateChipTextActive]}>{label}</Text>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs}>
         {TABS.map((t) => (
@@ -440,4 +469,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
+  dateRow: { marginBottom: spacing.sm },
+  dateChip: {
+    paddingVertical: 6,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+    marginRight: spacing.xs,
+  },
+  dateChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  dateChipText: { ...typography.caption, color: colors.textMuted },
+  dateChipTextActive: { color: colors.textOnPrimary, fontWeight: '600' },
 });
+
