@@ -75,6 +75,7 @@ function AuthGate() {
         options={{ title: 'Reset password', presentation: 'modal' }}
       />
       <Stack.Screen name="sme" options={{ headerShown: false }} />
+      <Stack.Screen name="vendor" options={{ headerShown: false }} />
       <Stack.Screen name="checkout" options={{ title: 'Checkout' }} />
       <Stack.Screen
         name="payment-callback/[ref]"

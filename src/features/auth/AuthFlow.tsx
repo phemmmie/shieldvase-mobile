@@ -46,7 +46,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 const DASHBOARD_PATHS: Record<string, string> = {
   admin: '/admin',
   business_developer: '/business-developer',
-  vendor: '/vendor',
+  vendor: '/vendor/dashboard',
   sme: '/sme/dashboard',
 };
 const ROLE_PRIORITY = ['admin', 'business_developer', 'vendor', 'sme'] as const;

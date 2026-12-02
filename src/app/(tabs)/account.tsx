@@ -12,7 +12,7 @@ import { colors, radius, shadows, spacing, typography } from '@/theme';
 const ROLE_DASHBOARD: Record<string, { label: string; href: string }> = {
   admin: { label: 'Admin Dashboard', href: '/admin' },
   business_developer: { label: 'BizDev Dashboard', href: '/business-developer' },
-  vendor: { label: 'Vendor Dashboard', href: '/vendor' },
+  vendor: { label: 'Vendor Dashboard', href: '/vendor/dashboard' },
   sme: { label: 'SME Dashboard', href: '/sme/dashboard' },
 };
 

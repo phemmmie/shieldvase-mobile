@@ -58,7 +58,7 @@ const MENU_LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; route: 
 const DASHBOARD_PATHS: Record<string, string> = {
   admin: '/admin',
   business_developer: '/business-developer',
-  vendor: '/vendor',
+  vendor: '/vendor/dashboard',
   sme: '/sme/dashboard',
 };
 

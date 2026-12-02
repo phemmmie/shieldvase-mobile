@@ -1410,3 +1410,36 @@ web structure/copy/data, mobile-responsive.
   form (web `/sme/settings` → profile settings page).
 - `/sme/support` — added "Contact Support" title (page already had
   web's request list + New Request form parity).
+
+## PART 5 — VENDOR STEP-BY-STEP Mobile Revamp
+
+Same pattern as Part 4, applied to the `/vendor` dashboard namespace.
+
+### Session VENDOR-1 — shell, routing, URLs
+
+#### Prompt 10
+
+> do you remember the revamp prompts we used on the /sme/dashboard page, I want us to handle a step by step implementation replicating it for the /vendor dashboard too - from routing, design style, etc
+
+> One thing to note that I cannot see the logout option on the /sme/dashboard sidebar
+
+**Intent:** replicate the SME step-by-step revamp for `/vendor` —
+routing, collapsible sidebar, dynamic content, web-parity design.
+**Outcome:**
+- `src/features/vendor/VendorLayout.tsx` — clone of the SME shell with
+  the web `VendorSidebar` 16-item menu verbatim (Dashboard → Settings,
+  titles/descriptions/icons), same responsive behaviour: persistent
+  collapsible rail ≥900px, slide-over drawer on phones; top bar with
+  menu/back/title + storefront shortcut.
+- **Sign Out added to both shells** (web keeps it in the top-nav user
+  dropdown; the sidebar footer is its mobile home — icon-only when
+  collapsed).
+- `src/app/vendor/_layout.tsx` — every `/vendor/*` route renders inside
+  `VendorShell` (Stack headerShown:false).
+- `/vendor` now redirects to `/vendor/dashboard` (canonical web route);
+  dashboard content moved to `vendor/dashboard.tsx`.
+- Role-dashboard links updated to `/vendor/dashboard` (AppHeader,
+  account tab, post-login `DASHBOARD_PATHS`); root Stack hides the
+  `vendor` group header (was showing raw "vendor" title).
+- All 16 web vendor routes already existed on mobile — they now render
+  inside the shell.
