@@ -1381,3 +1381,32 @@ hubs; the routes were wrongly rendering the marketing landers.
   Expired = lock expired/past end_date. `PL_SELECT` extended with
   participant status/payment_status for the verified-lockers count.
   `react-hooks/purity` fix: `Date.now()` via lazy `useState` init.
+
+### Session SME-8 — Remaining `/sme/*` page headers + deprecations
+
+#### Prompt 9
+
+> and when you are done, continue with step by step implementation for other pages on the /sme/dashboard - from Invoices, Credit Facility, Rewards, SETTINGS, contact support. the entire /sme/dashboard pages should be mobile responsive and consistent with the contents of the shieldvase-marketpalce application
+
+**Intent:** finish the SME namespace — every `/sme/*` page must match
+web structure/copy/data, mobile-responsive.
+**Outcome:**
+- `/sme/quotations` → web page is deprecated and redirects to
+  `/sme/rfq`; mobile now does the same (was redirecting to `/rfq`).
+- `/sme/invoices` — added web's "Transaction Invoices" + "View and
+  download your transaction history" header (screen already had the
+  full web parity: unified invoices from orders + price_lock +
+  group_buy participants, search, status/type filters, detail modal
+  w/ breakdown + payment timeline).
+- `/sme/credit` — header corrected to web verbatim "Credit Facility" /
+  "Access and manage your credit facilities" (keeps real credit data +
+  coming-soon framing, matching web's placeholder intent).
+- `/sme/rewards` — added web's Gift icon + "Rewards, Referrals &
+  Benefits" title row (6 web tabs already ported).
+- `/sme/reports` — added "Reports" + "View detailed insights and
+  analytics about your activities" header.
+- `/sme/settings` — added "Settings" + "Manage your account
+  preferences, security, and personalization" header over the profile
+  form (web `/sme/settings` → profile settings page).
+- `/sme/support` — added "Contact Support" title (page already had
+  web's request list + New Request form parity).

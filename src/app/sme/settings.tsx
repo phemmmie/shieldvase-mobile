@@ -89,6 +89,8 @@ function ProfileForm({ profile, userId }: { profile: ProfileWithUser; userId: st
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+      <Text style={styles.pageTitle}>Settings</Text>
+      <Text style={styles.pageSubtitle}>Manage your account preferences, security, and personalization</Text>
       {profile.sme_id ? (
         <View style={styles.smeIdCard}>
           <Text style={styles.smeIdLabel}>SME ID</Text>
@@ -168,6 +170,8 @@ export default function SMESettingsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  pageTitle: { ...typography.h2, color: colors.text },
+  pageSubtitle: { ...typography.caption, color: colors.textMuted },
   content: { padding: spacing.lg, paddingBottom: spacing['2xl'], gap: spacing.md },
   smeIdCard: {
     backgroundColor: colors.primarySoft,

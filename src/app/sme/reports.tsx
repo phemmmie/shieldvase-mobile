@@ -78,6 +78,8 @@ export default function SMEReportsScreen() {
     <>
       <Stack.Screen options={{ title: 'Reports' }} />
       <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
+        <Text style={styles.pageTitle}>Reports</Text>
+        <Text style={styles.pageSubtitle}>View detailed insights and analytics about your activities</Text>
         <View style={styles.statGrid}>
           <StatCard label="Total Orders" value={String(stats?.total_orders ?? 0)} icon="receipt-outline" />
           <StatCard label="Total Spend" value={formatNaira(stats?.total_spend ?? 0)} icon="wallet-outline" />
@@ -118,6 +120,8 @@ export default function SMEReportsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  pageTitle: { ...typography.h2, color: colors.text },
+  pageSubtitle: { ...typography.caption, color: colors.textMuted },
   content: { padding: spacing.lg, paddingBottom: spacing['2xl'], gap: spacing.md },
   statGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   sectionTitle: { ...typography.h3, color: colors.text, marginTop: spacing.md },

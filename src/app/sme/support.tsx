@@ -111,6 +111,7 @@ export default function SMESupportScreen() {
     <View style={styles.screen}>
       <Stack.Screen options={{ title: 'Contact Support' }} />
       <ScreenColumn pad={false} style={styles.container}>
+        <Text style={styles.pageTitle}>Contact Support</Text>
         <Text style={styles.subtitle}>Manage your support requests and get help from our team</Text>
         <View style={styles.headerRow}>
           <View style={styles.countRow}>
@@ -212,6 +213,7 @@ export default function SMESupportScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   container: { flex: 1, padding: spacing.xl },
+  pageTitle: { ...typography.h2, color: colors.text },
   subtitle: { ...typography.caption, color: colors.textMuted },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md, marginBottom: spacing.lg },
   countRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },

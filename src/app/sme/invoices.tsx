@@ -77,6 +77,9 @@ export default function SMEInvoicesScreen() {
     <View style={styles.screen}>
       <Stack.Screen options={{ title: 'Invoices' }} />
 
+      <Text style={styles.pageTitle}>Transaction Invoices</Text>
+      <Text style={styles.pageSubtitle}>View and download your transaction history</Text>
+
       <View style={styles.searchWrap}>
         <Ionicons name="search" size={16} color={colors.textFaint} />
         <TextInput
@@ -295,6 +298,8 @@ export default function SMEInvoicesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.surfaceAlt },
+  pageTitle: { ...typography.h2, color: colors.text, paddingHorizontal: spacing.lg, paddingTop: spacing.md },
+  pageSubtitle: { ...typography.caption, color: colors.textMuted, paddingHorizontal: spacing.lg, marginBottom: spacing.sm },
   searchWrap: {
     flexDirection: 'row',
     alignItems: 'center',

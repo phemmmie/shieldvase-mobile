@@ -159,6 +159,10 @@ export default function SmeRewardsScreen() {
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: 'Rewards, Referrals & Benefits' }} />
+      <View style={styles.titleRow}>
+        <Ionicons name="gift-outline" size={22} color={colors.text} />
+        <Text style={styles.pageTitle}>Rewards, Referrals & Benefits</Text>
+      </View>
       {/* Tab chips */}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
         {TABS.map((t) => (
@@ -439,6 +443,8 @@ export default function SmeRewardsScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
+  titleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.md, marginBottom: spacing.xs },
+  pageTitle: { ...typography.h2, color: colors.text },
   tabRow: { gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: spacing.sm },
   tabChip: {
     borderWidth: 1,
