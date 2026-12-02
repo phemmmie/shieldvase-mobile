@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { Stack } from 'expo-router';
+import { ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { Stack, router } from 'expo-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
 import { supabase } from '@/api/supabase';
@@ -16,6 +16,9 @@ export default function BizDevSettingsScreen() {
   const queryClient = useQueryClient();
   const { show } = useToast();
   const [edits, setEdits] = useState<Record<string, string>>({});
+  const [notifEmail, setNotifEmail] = useState(true);
+  const [notifWeekly, setNotifWeekly] = useState(true);
+  const [notifVendor, setNotifVendor] = useState(false);
 
   const profileQuery = useQuery({
     queryKey: ['bizdev-profile-settings', user?.id],
@@ -92,7 +95,72 @@ export default function BizDevSettingsScreen() {
         />
         <Button title="Save changes" onPress={() => save.mutate()} disabled={save.isPending} />
       </View>
+
+      {/* Web parity: notification preference switches */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Notifications</Text>
+        <Text style={styles.cardDesc}>Configure your notification preferences</Text>
+        <PrefRow
+          title="Email Notifications"
+          desc="Receive email updates about new applications"
+          value={notifEmail}
+          onChange={setNotifEmail}
+        />
+        <PrefRow
+          title="Weekly Summary"
+          desc="Get a weekly report of your activity"
+          value={notifWeekly}
+          onChange={setNotifWeekly}
+        />
+        <PrefRow
+          title="Vendor Updates"
+          desc="Notifications when vendors update their profiles"
+          value={notifVendor}
+          onChange={setNotifVendor}
+        />
+      </View>
+
+      {/* Web parity: security card */}
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Security</Text>
+        <Text style={styles.cardDesc}>Manage your account security</Text>
+        <Button
+          title="Change Password"
+          variant="outline"
+          size="sm"
+          onPress={() => router.push('/(auth)/forgot-password' as never)}
+        />
+        <View style={styles.prefRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.prefTitle}>Two-Factor Authentication</Text>
+            <Text style={styles.prefDesc}>Add an extra layer of security</Text>
+          </View>
+          <Button title="Enable" variant="outline" size="sm" onPress={() => show('info', 'Two-factor authentication setup is coming soon')} />
+        </View>
+      </View>
     </ScrollView>
+  );
+}
+
+function PrefRow({
+  title,
+  desc,
+  value,
+  onChange,
+}: {
+  title: string;
+  desc: string;
+  value: boolean;
+  onChange: (v: boolean) => void;
+}) {
+  return (
+    <View style={styles.prefRow}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.prefTitle}>{title}</Text>
+        <Text style={styles.prefDesc}>{desc}</Text>
+      </View>
+      <Switch value={value} onValueChange={onChange} />
+    </View>
   );
 }
 
@@ -131,4 +199,14 @@ const styles = StyleSheet.create({
     opacity: 0.7,
   },
   readonlyText: { ...typography.body, color: colors.textMuted },
+  cardDesc: { ...typography.caption, color: colors.textMuted, marginBottom: spacing.xs },
+  prefRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingVertical: spacing.sm,
+    gap: spacing.md,
+  },
+  prefTitle: { ...typography.bodyStrong, color: colors.text },
+  prefDesc: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
 });

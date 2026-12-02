@@ -1567,3 +1567,18 @@ already parity.
 
 ### Part 6 — BizDev · /business-developer/vendors parity
 > "Audit /business-developer/vendors against web views/bizdev/Vendors.tsx and close the gaps: row actions (Edit Vendor, Manage Products, Resend Activation, Contact Vendor), EditVendorModal with bizdev_field_permissions gating, and the empty-state Onboard First Vendor CTA."
+
+### Part 6 — BizDev · /business-developer/vendors/onboard parity
+> "Close onboard gaps vs web VendorOnboard.tsx: master-category selector with primary, silent geo capture into capturedLatitude/capturedLongitude + bizdevUserId, lat/lng fields, web's required-field validation."
+
+### Part 6 — BizDev · /business-developer/vendors/applications parity
+> "Port VendorReviewModal: tappable application cards → review sheet with overall + per-section completion %, rejection banner, 3 tabs (Business / Contact & Location / Banking & Docs), 'Not provided' empties."
+
+### Part 6 — BizDev · /business-developer/products (+add) parity
+> "Port Products.tsx: stats row, vendor chip filter + ?vendor= deep link, SKU search, detail sheet with view/edit/deactivate/delete actions (delete refused with order history; edit never touches price). Add: category chips, brand lookup, total_price_lock_quantity."
+
+### Part 6 — BizDev · /business-developer/logistics (+onboard) parity
+> "Port partner detail dialog + rebuild onboard to web's RPC payload: vehicle_types counts, nested fleet_details/operating_hours, option grids (labels), ownership model, silent geo into metadata + audit_metadata."
+
+### Part 6 — BizDev · analytics + settings + help parity
+> "Analytics: 6 stats incl. Active Products + Avg Products/Vendor, category distribution, ranked top vendors. Settings: Notifications switches + Security card. Help: 'Need immediate help?' WhatsApp card (web's exact wa.me link)."

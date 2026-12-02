@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -13,6 +13,9 @@ import { colors, radius, spacing, typography } from '@/theme';
 
 // Web parity: views/bizdev/Help.tsx — Guides / FAQ / Submit Ticket / My
 // Tickets tabs. Guides and FAQs ported verbatim; tickets via support_tickets.
+// Web parity: WHATSAPP_ADMIN_LINK on the guides tab.
+const WHATSAPP_ADMIN_LINK =
+  'https://wa.me/2348000000000?text=Hello%2C%20I%20need%20support%20from%20the%20BizDev%20portal';
 const GUIDES = [
   {
     title: 'Vendor Onboarding',
@@ -131,23 +134,34 @@ export default function BizDevHelpScreen() {
         ))}
       </View>
 
-      {tab === 'guides' &&
-        GUIDES.map((g) => (
-          <View key={g.title} style={styles.card}>
-            <View style={styles.cardHead}>
-              <Ionicons name={g.icon} size={18} color={colors.primary} />
-              <Text style={styles.cardTitle}>{g.title}</Text>
-            </View>
-            {g.steps.map((s, i) => (
-              <View key={i} style={styles.stepRow}>
-                <View style={styles.stepNum}>
-                  <Text style={styles.stepNumText}>{i + 1}</Text>
-                </View>
-                <Text style={styles.stepText}>{s}</Text>
+      {tab === 'guides' && (
+        <>
+          {GUIDES.map((g) => (
+            <View key={g.title} style={styles.card}>
+              <View style={styles.cardHead}>
+                <Ionicons name={g.icon} size={18} color={colors.primary} />
+                <Text style={styles.cardTitle}>{g.title}</Text>
               </View>
-            ))}
+              {g.steps.map((s, i) => (
+                <View key={i} style={styles.stepRow}>
+                  <View style={styles.stepNum}>
+                    <Text style={styles.stepNumText}>{i + 1}</Text>
+                  </View>
+                  <Text style={styles.stepText}>{s}</Text>
+                </View>
+              ))}
+            </View>
+          ))}
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Need immediate help?</Text>
+            <Text style={styles.cardHint}>Reach admin support via WhatsApp or submit a ticket</Text>
+            <Pressable style={styles.waBtn} onPress={() => Linking.openURL(WHATSAPP_ADMIN_LINK)}>
+              <Ionicons name="logo-whatsapp" size={16} color={colors.primary} />
+              <Text style={styles.waBtnText}>WhatsApp Support</Text>
+            </Pressable>
           </View>
-        ))}
+        </>
+      )}
 
       {tab === 'faq' && (
         <View style={styles.card}>
@@ -296,4 +310,17 @@ const styles = StyleSheet.create({
   textarea: { minHeight: 90, textAlignVertical: 'top' },
   ticketTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: spacing.sm },
   meta: { ...typography.micro, color: colors.textFaint, marginTop: spacing.sm },
+  waBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    alignSelf: 'flex-start',
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    marginTop: spacing.sm,
+  },
+  waBtnText: { ...typography.caption, color: colors.primary, fontWeight: '600' },
 });

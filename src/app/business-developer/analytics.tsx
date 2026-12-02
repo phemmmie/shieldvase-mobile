@@ -50,8 +50,26 @@ export default function BizDevAnalyticsScreen() {
       .slice(0, 8)
       .map((v) => ({ name: v.businessName, count: v.productCount }));
 
-    return { thisMonth, verified, verificationRate, trend, perVendor };
+    // Web parity: category distribution (top 6) + top performing vendors.
+    const catMap = new Map<string, number>();
+    vendors.forEach((v) => {
+      const cat = v.businessCategory || 'Uncategorized';
+      catMap.set(cat, (catMap.get(cat) || 0) + 1);
+    });
+    const categories = [...catMap.entries()]
+      .map(([name, count]) => ({ name, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 6);
+
+    const topVendors = [...vendors]
+      .sort((a, b) => b.productCount - a.productCount)
+      .slice(0, 5);
+
+    return { thisMonth, verified, verificationRate, trend, perVendor, categories, topVendors };
   }, [vendors]);
+
+  const activeProducts = products.filter((p: any) => p.status === 'active').length;
+  const avgPerVendor = vendors.length > 0 ? (products.length / vendors.length).toFixed(1) : '0';
 
   if (vendorsQuery.isLoading || productsQuery.isLoading) {
     return <LoadingState label="Loading analytics…" />;
@@ -60,6 +78,7 @@ export default function BizDevAnalyticsScreen() {
   const maxTrend = Math.max(...analytics.trend.map((t) => t.count), 1);
   const maxCumulative = Math.max(...analytics.trend.map((t) => t.cumulative), 1);
   const maxVendor = Math.max(...analytics.perVendor.map((v) => v.count), 1);
+  const maxCategory = Math.max(...analytics.categories.map((c) => c.count), 1);
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
@@ -68,10 +87,12 @@ export default function BizDevAnalyticsScreen() {
       <Text style={styles.subtitle}>Track your onboarding and product metrics</Text>
 
       <View style={styles.statGrid}>
-        <StatCard label="Total vendors" value={String(vendors.length)} icon="people-outline" tone={colors.success} />
-        <StatCard label="This month" value={String(analytics.thisMonth)} icon="calendar-outline" tone={colors.info} />
-        <StatCard label="Verified" value={`${analytics.verificationRate}%`} icon="checkmark-circle-outline" tone={colors.warning} />
-        <StatCard label="Products added" value={String(products.length)} icon="cube-outline" tone="#9333EA" />
+        <StatCard label="Total Vendors Managed" value={String(vendors.length)} icon="people-outline" tone={colors.success} />
+        <StatCard label="Onboarded This Month" value={String(analytics.thisMonth)} icon="calendar-outline" tone={colors.info} />
+        <StatCard label="Active Products" value={String(activeProducts)} icon="cube-outline" tone="#9333EA" />
+        <StatCard label="Verification Rate" value={`${analytics.verificationRate}%`} icon="checkmark-circle-outline" tone={colors.warning} />
+        <StatCard label="Avg. Products/Vendor" value={avgPerVendor} icon="bar-chart-outline" tone={colors.info} />
+        <StatCard label="Verified Vendors" value={String(analytics.verified)} icon="shield-checkmark-outline" tone={colors.success} />
       </View>
 
       <Text style={styles.sectionTitle}>Monthly Onboarding Trend</Text>
@@ -118,6 +139,45 @@ export default function BizDevAnalyticsScreen() {
           ))}
         </View>
       )}
+
+      <Text style={styles.sectionTitle}>Category Distribution</Text>
+      {analytics.categories.length === 0 ? (
+        <EmptyState title="No data yet" hint="Vendor categories appear after onboarding." />
+      ) : (
+        <View style={styles.card}>
+          {analytics.categories.map((c) => (
+            <View key={c.name} style={styles.barRow}>
+              <Text style={styles.barLabelWide} numberOfLines={1}>{c.name}</Text>
+              <View style={styles.barTrack}>
+                <View style={[styles.barFill, styles.barFillAlt, { width: `${(c.count / maxCategory) * 100}%` }]} />
+              </View>
+              <Text style={styles.barValue}>{c.count}</Text>
+            </View>
+          ))}
+        </View>
+      )}
+
+      <Text style={styles.sectionTitle}>Top Performing Vendors</Text>
+      {analytics.topVendors.length === 0 ? (
+        <EmptyState title="No vendors yet" hint="Vendors with the most products listed appear here." />
+      ) : (
+        <View style={styles.card}>
+          {analytics.topVendors.map((v, idx) => (
+            <View key={v.id} style={styles.topRow}>
+              <View style={styles.rankBadge}>
+                <Text style={styles.rankText}>{idx + 1}</Text>
+              </View>
+              <View style={{ flex: 1, marginLeft: spacing.sm }}>
+                <Text style={styles.cardTitle} numberOfLines={1}>{v.businessName}</Text>
+                <Text style={styles.meta} numberOfLines={1}>
+                  {v.businessCategory || 'N/A'} · {v.state || 'N/A'}
+                </Text>
+              </View>
+              <Text style={styles.topCount}>{v.productCount} products</Text>
+            </View>
+          ))}
+        </View>
+      )}
     </ScrollView>
   );
 }
@@ -143,4 +203,23 @@ const styles = StyleSheet.create({
   barFill: { height: 10, borderRadius: 5, backgroundColor: colors.primary },
   barFillAlt: { backgroundColor: colors.success },
   barValue: { ...typography.caption, color: colors.text, width: 28, textAlign: 'right' },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  rankBadge: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rankText: { ...typography.caption, color: colors.primary, fontWeight: '700' },
+  cardTitle: { ...typography.bodyStrong, color: colors.text },
+  meta: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
+  topCount: { ...typography.caption, color: colors.textMuted },
 });
