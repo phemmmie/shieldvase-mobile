@@ -21,6 +21,15 @@ export interface AssignedVendor {
   registrationNumber: string | null;
   taxId: string | null;
   taxNumber: string | null;
+  description: string | null;
+  establishedYear: number | null;
+  employeeCount: number | null;
+  websiteUrl: string | null;
+  postalCode: string | null;
+  bankName: string | null;
+  accountNumber: string | null;
+  accountName: string | null;
+  rejectionReason: string | null;
   assignedAt: string | null;
   createdAt: string;
 }
@@ -29,7 +38,10 @@ const VENDOR_SELECT = [
   'id', 'user_id', 'vendor_id', 'business_name', 'business_category',
   'contact_email', 'contact_phone', 'contact_person', 'city', 'state',
   'country', 'address', 'verification_status', 'registration_number',
-  'tax_id', 'tax_number', 'assigned_at', 'created_at',
+  'tax_id', 'tax_number', 'description', 'established_year',
+  'employee_count', 'website_url', 'postal_code', 'bank_name',
+  'account_number', 'account_name', 'rejection_reason',
+  'assigned_at', 'created_at',
 ].join(', ');
 
 export async function fetchAssignedVendors(bizdevId: string): Promise<AssignedVendor[]> {
@@ -66,6 +78,15 @@ export async function fetchAssignedVendors(bizdevId: string): Promise<AssignedVe
     registrationNumber: v.registration_number,
     taxId: v.tax_id,
     taxNumber: v.tax_number,
+    description: v.description,
+    establishedYear: v.established_year,
+    employeeCount: v.employee_count,
+    websiteUrl: v.website_url,
+    postalCode: v.postal_code,
+    bankName: v.bank_name,
+    accountNumber: v.account_number,
+    accountName: v.account_name,
+    rejectionReason: v.rejection_reason,
     assignedAt: v.assigned_at,
     createdAt: v.created_at,
   }));
