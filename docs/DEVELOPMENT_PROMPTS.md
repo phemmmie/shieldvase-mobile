@@ -1534,3 +1534,22 @@ contract) and **Create Price Lock** (product, title, qty ≤ stock
 validation like web, max per SME, end date, locked_price = product
 price, 30-day duration). Both bottom-sheet forms invalidate their
 queries on success.
+
+## PART 6 — BUSINESS DEVELOPER STEP-BY-STEP Mobile Revamp
+
+### Session BIZDEV-1 — shell, routing, URLs
+
+#### Prompt 14
+
+> we can proceed with the relevant implementation for the /business-developer dashboard with a high focus on mobile responsiveness and reuseability while still maintaining the design and context structure and functionality on the shieldvase-marketplace web application
+
+**Intent:** replicate the SME/vendor shell treatment for
+`/business-developer`.
+**Outcome:** `src/features/bizdev/BizDevLayout.tsx` — same shell as
+SME/vendor with the web `BizDevSidebar` menu flattened (13 leaf
+items: Dashboard, My Vendors, Onboard New Vendor, Pending
+Applications, Vendor Products, Add Product, Orders, My Partners,
+Onboard Partner, Verifications, Analytics, Settings, Help & Support);
+drawer on phones / collapsible rail on wide; back nav + sign-out.
+`/business-developer` → `/business-developer/dashboard`; all role
+links updated; root header hidden for the group.

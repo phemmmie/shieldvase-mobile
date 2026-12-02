@@ -45,7 +45,7 @@ import { colors, radius, spacing, typography } from '@/theme';
 // mobile route names.
 const DASHBOARD_PATHS: Record<string, string> = {
   admin: '/admin',
-  business_developer: '/business-developer',
+  business_developer: '/business-developer/dashboard',
   vendor: '/vendor/dashboard',
   sme: '/sme/dashboard',
 };

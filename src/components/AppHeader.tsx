@@ -57,7 +57,7 @@ const MENU_LINKS: { icon: keyof typeof Ionicons.glyphMap; label: string; route: 
 // role dashboard (same map as the post-login redirect in AuthFlow).
 const DASHBOARD_PATHS: Record<string, string> = {
   admin: '/admin',
-  business_developer: '/business-developer',
+  business_developer: '/business-developer/dashboard',
   vendor: '/vendor/dashboard',
   sme: '/sme/dashboard',
 };

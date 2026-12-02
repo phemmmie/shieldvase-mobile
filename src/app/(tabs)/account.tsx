@@ -11,7 +11,7 @@ import { colors, radius, shadows, spacing, typography } from '@/theme';
 // Web parity: the signed-in user's dashboard is the navigation hub.
 const ROLE_DASHBOARD: Record<string, { label: string; href: string }> = {
   admin: { label: 'Admin Dashboard', href: '/admin' },
-  business_developer: { label: 'BizDev Dashboard', href: '/business-developer' },
+  business_developer: { label: 'BizDev Dashboard', href: '/business-developer/dashboard' },
   vendor: { label: 'Vendor Dashboard', href: '/vendor/dashboard' },
   sme: { label: 'SME Dashboard', href: '/sme/dashboard' },
 };
