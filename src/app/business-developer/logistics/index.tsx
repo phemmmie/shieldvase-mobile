@@ -1,22 +1,33 @@
 import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useBizDevLogisticsPartners } from '@/features/bizdev/queries';
-import { StatusBadge } from '@/features/sme/components';
+import { StatusBadge, formatDate } from '@/features/sme/components';
 import { EmptyState, LoadingState } from '@/components/States';
 import { colors, radius, spacing, typography } from '@/theme';
 
 // Web parity: views/bizdev/LogisticsPartners.tsx — stats (total / pending /
-// approved+active / needs review), search, status filter, partner cards.
+// approved+active / needs review), search, status filter, partner cards,
+// and the full partner detail dialog.
 const STATUS_FILTERS = ['all', 'pending', 'under_review', 'approved', 'rejected', 'suspended'];
+
+const asRecord = (v: any): Record<string, any> =>
+  v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+const asStringArray = (v: any): string[] =>
+  Array.isArray(v) ? v.filter((i): i is string => typeof i === 'string') : [];
+const joinList = (v: any) => {
+  const list = asStringArray(v);
+  return list.length ? list.join(', ') : null;
+};
 
 export default function BizDevLogisticsScreen() {
   const { user } = useAuth();
   const query = useBizDevLogisticsPartners(user?.id);
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
+  const [selected, setSelected] = useState<any | null>(null);
   const partners = useMemo(() => query.data ?? [], [query.data]);
 
   const filtered = useMemo(() => {
@@ -97,7 +108,7 @@ export default function BizDevLogisticsScreen() {
         <EmptyState title="No partners" hint="Logistics partners you submit will appear here." />
       ) : (
         filtered.map((p: any) => (
-          <View key={p.id} style={styles.card}>
+          <Pressable key={p.id} style={styles.card} onPress={() => setSelected(p)}>
             <View style={styles.cardTop}>
               <Text style={styles.cardTitle} numberOfLines={1}>
                 {p.company_name || 'Logistics Partner'}
@@ -110,10 +121,122 @@ export default function BizDevLogisticsScreen() {
             {p.registration_number ? (
               <Text style={styles.meta}>Reg: {p.registration_number}</Text>
             ) : null}
-          </View>
+          </Pressable>
         ))
       )}
+
+      {/* Web parity: partner detail dialog */}
+      <Modal visible={!!selected} animationType="slide" transparent onRequestClose={() => setSelected(null)}>
+        <View style={styles.sheetWrap}>
+          <View style={styles.sheet}>
+            <View style={styles.sheetHead}>
+              <Text style={styles.sheetTitle} numberOfLines={1}>{selected?.company_name}</Text>
+              {selected?.verification_status ? <StatusBadge status={selected.verification_status} /> : null}
+              <Pressable onPress={() => setSelected(null)} hitSlop={8} style={{ marginLeft: spacing.sm }}>
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </Pressable>
+            </View>
+            <ScrollView>{selected ? <PartnerDetail p={selected} /> : null}</ScrollView>
+          </View>
+        </View>
+      </Modal>
     </ScrollView>
+  );
+}
+
+function PartnerDetail({ p }: { p: any }) {
+  const fleet = asRecord(p.fleet_details);
+  const hours = asRecord(p.operating_hours);
+  const dispatch = asRecord(fleet.dispatch_contact);
+  const vehicleMix = Array.isArray(p.vehicle_types)
+    ? p.vehicle_types
+        .map((v: any) => {
+          if (!v || typeof v !== 'object') return null;
+          const count = Number(v.count || 0);
+          return count > 0 ? `${v.label || v.type || 'Vehicle'}: ${count}` : null;
+        })
+        .filter(Boolean)
+        .join(', ')
+    : null;
+
+  return (
+    <>
+      <Section title="Company">
+        <Detail label="Registration Number" value={p.registration_number} />
+        <Detail label="Tax ID" value={p.tax_id} />
+        <Detail label="Email" value={p.company_email} />
+        <Detail label="Phone" value={p.company_phone} />
+        <Detail label="Website" value={p.website_url} />
+        <Detail label="Total Vehicles" value={p.total_vehicles != null ? String(p.total_vehicles) : null} />
+        <Detail label="Years in Operation" value={p.years_in_operation != null ? String(p.years_in_operation) : null} />
+        <Detail label="Avg Daily Deliveries" value={p.average_daily_deliveries != null ? String(p.average_daily_deliveries) : null} />
+      </Section>
+      <Section title="Contact">
+        <Detail label="Contact Person" value={p.contact_person_name} />
+        <Detail label="Position" value={p.contact_person_position} />
+        <Detail label="Contact Email" value={p.contact_person_email} />
+        <Detail label="Contact Phone" value={p.contact_person_phone} />
+        <Detail
+          label="Address"
+          value={[p.street_address, p.city, p.state, p.postal_code, p.country].filter(Boolean).join(', ') || null}
+        />
+      </Section>
+      <Section title="Coverage">
+        <Detail label="Service States" value={joinList(p.service_states)} />
+        <Detail label="Service Cities" value={joinList(p.service_cities)} />
+        <Detail label="Delivery Types" value={joinList(p.delivery_types)} />
+        <Detail label="Specializations" value={joinList(p.specializations)} />
+        <Detail label="Coverage Radius" value={p.coverage_radius_km ? `${p.coverage_radius_km} km` : null} />
+        <Detail label="Operating Days" value={joinList(hours.days)} />
+      </Section>
+      <Section title="Fleet & Operations">
+        <Detail label="Vehicle Mix" value={vehicleMix || null} />
+        <Detail label="Ownership Model" value={fleet.vehicle_ownership_model ? String(fleet.vehicle_ownership_model) : null} />
+        <Detail label="Drivers / Riders" value={fleet.driver_count != null ? String(fleet.driver_count) : null} />
+        <Detail label="Loaders / Helpers" value={fleet.helper_count != null ? String(fleet.helper_count) : null} />
+        <Detail label="Max Payload (kg)" value={fleet.max_payload_weight_kg != null ? String(fleet.max_payload_weight_kg) : null} />
+        <Detail label="Max Volume (m³)" value={fleet.max_cargo_volume_m3 != null ? String(fleet.max_cargo_volume_m3) : null} />
+        <Detail label="Max Cargo Length (m)" value={fleet.max_cargo_length_m != null ? String(fleet.max_cargo_length_m) : null} />
+        <Detail
+          label="Dispatch Contact"
+          value={[dispatch.name, dispatch.phone].filter(Boolean).join(' · ') || null}
+        />
+        <Detail label="Emergency Contact" value={fleet.emergency_contact_phone ? String(fleet.emergency_contact_phone) : null} />
+        <Detail label="Loading Equipment" value={joinList(fleet.loading_equipment)} />
+        <Detail label="Packaging Support" value={joinList(fleet.packaging_support)} />
+        <Detail label="Tracking Methods" value={joinList(fleet.tracking_methods)} />
+        <Detail label="Proof of Delivery" value={joinList(fleet.proof_of_delivery)} />
+        <Detail label="Certifications" value={joinList(p.certifications)} />
+        <Detail label="Licenses / Permits" value={joinList(p.licenses)} />
+      </Section>
+      <Section title="Timeline">
+        <Detail label="Submitted" value={formatDate(p.submitted_at || p.created_at)} />
+        <Detail label="Last Updated" value={p.updated_at ? formatDate(p.updated_at) : null} />
+        <Detail label="Approved / Verified" value={p.approved_at || p.verified_at ? formatDate(p.approved_at || p.verified_at) : null} />
+        <Detail label="Rejected" value={p.rejected_at ? formatDate(p.rejected_at) : null} />
+        <Detail label="Suspended" value={p.suspended_at ? formatDate(p.suspended_at) : null} />
+      </Section>
+      <View style={{ height: spacing.md }} />
+    </>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={styles.section}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      {children}
+    </View>
+  );
+}
+
+function Detail({ label, value }: { label: string; value: string | null }) {
+  if (value === null || value === undefined || value === '') return null;
+  return (
+    <View style={styles.detailRow}>
+      <Text style={styles.detailLabel}>{label}</Text>
+      <Text style={styles.detailValue}>{value}</Text>
+    </View>
   );
 }
 
@@ -190,4 +313,32 @@ const styles = StyleSheet.create({
   cardTop: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   cardTitle: { ...typography.bodyStrong, color: colors.text, flex: 1, marginRight: spacing.sm },
   meta: { ...typography.caption, color: colors.textMuted, marginTop: 4 },
+  sheetWrap: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
+  sheet: {
+    backgroundColor: colors.background,
+    borderTopLeftRadius: 16,
+    borderTopRightRadius: 16,
+    padding: spacing.md,
+    maxHeight: '88%',
+  },
+  sheetHead: { flexDirection: 'row', alignItems: 'center' },
+  sheetTitle: { ...typography.h3, color: colors.text, flex: 1, marginRight: spacing.sm },
+  section: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+    marginTop: spacing.sm,
+  },
+  sectionTitle: { ...typography.bodyStrong, color: colors.text, marginBottom: spacing.xs },
+  detailRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 6,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+  },
+  detailLabel: { ...typography.caption, color: colors.textMuted, flexShrink: 0 },
+  detailValue: { ...typography.body, color: colors.text, flex: 1, textAlign: 'right', marginLeft: spacing.md },
 });
