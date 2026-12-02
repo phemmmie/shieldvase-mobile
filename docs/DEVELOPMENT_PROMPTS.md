@@ -1313,3 +1313,25 @@ items", date, quotes-received count, status badge, View/Compare Quotes
 → `/rfq/[id]` — the existing bid-matrix/award screen — plus share-link
 copy when `slug` exists). `fetchMyRfqs` extended with slug, source,
 attachments, items for card rendering.
+
+### Session SME-5 — `/sme/shipments` parity
+
+#### Prompt 6
+
+> now let us proceed with the next page - http://localhost:8081/sme/shipments and do even better revamp and optimisation on mobile first experience, useability, revamp and optimisation — REMEMBER THAT WE ARE NOT ADDING A NEW STRUCTURE/FUNCTIONALITY ON THE MOBILE APPLICATION WE ARE IMPROVING WHAT IS ALREADY EXISTING ON THE shieldvase-marketplace application in terms of design, useability, better experiience, etc — ENSURE THAT YOU DO NOT USE DUMMY DATA WHATSOEVER AND ALL DATA IS FROM THE DATABASE
+
+**Intent:** port web `/sme/shipments` (`views/sme/Shipments.tsx`) — Track
+Shipments with the 6-step fulfilment ladder — replacing the old invented
+5-stage model.
+**Outcome:** new `src/features/sme/shipments.tsx` (`SmeShipmentsScreen`):
+"Track Shipments" + "Monitor your shipments in real-time and view
+delivery history"; 6 stat cards in lifecycle order (Confirmed /
+Processing / Packed / Shipped / In Transit / Delivered, emerald/amber/
+blue tiles) backed by **exact per-status DB counts** (head-count queries,
+independent of the 20-row list cap — real data only); tapping a card
+filters the list + "Showing N of M" indicator badge with clear ×;
+shipment cards with the `OrderTrackingStepper` (6 steps with connector
+lines, current-step ring), product name, `#order_number • date`, total,
+and tracking-number / ETA / carrier badges → tap opens `/order/[id]`.
+List query mirrors web: sme orders in shipment statuses, limit 20, 30s
+refetch.
