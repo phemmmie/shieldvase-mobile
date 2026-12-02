@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import Animated, { FadeIn, SlideInLeft, SlideOutLeft } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { usePathname, useRouter } from 'expo-router';
+import { useCanGoBack, usePathname, useRouter } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
@@ -188,6 +188,7 @@ export function SmeShell({ children }: { children: React.ReactNode }) {
   const insets = useSafeAreaInsets();
   const pathname = usePathname();
   const router = useRouter();
+  const canGoBack = useCanGoBack();
   const { width } = useWindowDimensions();
   const wide = width >= WIDE_BREAKPOINT;
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -213,7 +214,7 @@ export function SmeShell({ children }: { children: React.ReactNode }) {
           >
             <Ionicons name="menu" size={22} color={colors.text} />
           </Pressable>
-          {router.canGoBack() && (
+          {canGoBack && (
             <Pressable onPress={() => router.back()} hitSlop={10} style={styles.menuButton}>
               <Ionicons name="chevron-back" size={22} color={colors.text} />
             </Pressable>
