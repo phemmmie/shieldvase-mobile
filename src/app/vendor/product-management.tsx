@@ -1,9 +1,11 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/features/auth/AuthContext';
-import { useVendorProducts } from '@/features/vendor/queries';
+import { useVendorInventory, useVendorProducts } from '@/features/vendor/queries';
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/api/supabase';
 import { StatusBadge, formatDate } from '@/features/sme/components';
 import { EmptyState, LoadingState } from '@/components/States';
 import { formatNaira } from '@/utils/money';
@@ -15,7 +17,26 @@ import { colors, radius, spacing, typography } from '@/theme';
 export default function VendorProductManagementScreen() {
   const { user } = useAuth();
   const query = useVendorProducts(user?.id);
+  const inventoryQuery = useVendorInventory(user?.id);
+  const catalogQuery = useQuery({
+    queryKey: ['vendor-available-products'],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from('unified_products')
+        .select('id, name, categories(name)')
+        .order('name')
+        .limit(100);
+      return (data || []).map((p: any) => ({
+        id: p.id as string,
+        name: p.name as string,
+        category: (Array.isArray(p.categories) ? p.categories[0]?.name : p.categories?.name) as
+          | string
+          | undefined,
+      }));
+    },
+  });
   const [search, setSearch] = useState('');
+  const [tab, setTab] = useState<'available' | 'my-products' | 'pricing' | 'inventory'>('available');
   const products = useMemo(() => query.data ?? [], [query.data]);
 
   const filtered = useMemo(() => {
@@ -31,6 +52,43 @@ export default function VendorProductManagementScreen() {
       <Text style={styles.title}>Product Management</Text>
       <Text style={styles.subtitle}>Manage your product catalog</Text>
 
+      {/* Web parity: Available Products / My Products / Price Management /
+          Inventory */}
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
+        {([
+          ['available', 'Available Products'],
+          ['my-products', 'My Products'],
+          ['pricing', 'Price Management'],
+          ['inventory', 'Inventory'],
+        ] as const).map(([k, label]) => (
+          <Pressable
+            key={k}
+            onPress={() => setTab(k)}
+            style={[styles.tabChip, tab === k && styles.tabChipActive]}
+          >
+            <Text style={[styles.tabChipText, tab === k && styles.tabChipTextActive]}>{label}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {tab === 'available' && (
+        catalogQuery.isLoading ? (
+          <LoadingState label="Loading catalog…" />
+        ) : (catalogQuery.data ?? []).length === 0 ? (
+          <EmptyState title="No catalog products" hint="Platform products you can stock appear here." />
+        ) : (
+          (catalogQuery.data ?? []).map((p) => (
+            <View key={p.id} style={styles.card}>
+              <View style={styles.cardTop}>
+                <Text style={styles.cardTitle} numberOfLines={1}>{p.name}</Text>
+              </View>
+              <Text style={styles.meta}>{p.category || 'Uncategorized'}</Text>
+            </View>
+          ))
+        )
+      )}
+
+      {(tab === 'my-products' || tab === 'pricing') && (<>
       <View style={styles.searchBox}>
         <Ionicons name="search-outline" size={16} color={colors.textFaint} />
         <TextInput
@@ -64,6 +122,27 @@ export default function VendorProductManagementScreen() {
             </View>
           </View>
         ))
+      )}
+      </>)}
+
+      {tab === 'inventory' && (
+        inventoryQuery.isLoading ? (
+          <LoadingState label="Loading inventory…" />
+        ) : (inventoryQuery.data ?? []).length === 0 ? (
+          <EmptyState title="No inventory" hint="Stocked products appear here." />
+        ) : (
+          (inventoryQuery.data ?? []).map((i) => (
+            <View key={i.id} style={styles.card}>
+              <View style={styles.cardTop}>
+                <Text style={styles.cardTitle} numberOfLines={1}>{i.productName}</Text>
+                <StatusBadge status={i.stockStatus} />
+              </View>
+              <View style={styles.cardBottom}>
+                <Text style={styles.meta}>SKU {i.sku} · {i.currentStock} units</Text>
+              </View>
+            </View>
+          ))
+        )
       )}
     </ScrollView>
   );
@@ -99,4 +178,17 @@ const styles = StyleSheet.create({
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: spacing.sm },
   meta: { ...typography.caption, color: colors.textMuted, flex: 1, marginRight: spacing.sm },
   amount: { ...typography.bodyStrong, color: colors.text },
+  tabRow: { gap: spacing.sm, paddingVertical: spacing.sm },
+  tabChip: {
+    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  tabChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tabChipText: { ...typography.caption, color: colors.textMuted },
+  tabChipTextActive: { color: colors.textOnPrimary, fontWeight: '600' },
 });
+

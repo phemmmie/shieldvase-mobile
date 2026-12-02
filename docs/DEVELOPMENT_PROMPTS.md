@@ -1504,3 +1504,16 @@ buckets — **Discover** (auto-matched, no assignment/quote),
 **Invited** (invited/pending w/ Accept-Decline), **Active** (accepted
 + rfq open), **My Bids** (has quote), **Won** (awarded quote). Price
 sort on bid tabs; tab labels carry web's counts.
+
+### Session VENDOR-7 — analytics + settlements + product-management
+
+**Intent:** finish the vendor namespace.
+**Outcome:** `/vendor/analytics` — web's 4 tabs (Overview: monthly
+sales bars; Products: performance table; Sales: order trends + web's
+verbatim "Sales by Region — coming in V2" card; Customers: top-
+customer aggregation — all from real orders). `/vendor/settlements` —
+web's 3 cards (Unsettled Sales / Awaiting Payment / Total Paid Out) +
+deal-type tabs (All/Orders/Group Buy/Price Lock via deal_type column)
++ verbatim subtitle. `/vendor/product-management` — web's 4 tabs
+(Available Products: real `unified_products` catalog; My Products +
+Price Management: vendor list w/ search; Inventory: real stock rows).
