@@ -71,10 +71,10 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     items: [
       { title: 'Unified Products', icon: 'albums-outline', href: '/admin/unified-products', description: 'Master catalogue' },
       { title: 'Vendor Products', icon: 'list-outline', href: '/admin/products', description: 'Vendor listings' },
-      // pending: Categories /admin/products/categories
-      // pending: Cities /admin/products/cities
-      // pending: Brands /admin/products/brands
-      // pending: Bulk Import/Export /admin/products/import-export
+      { title: 'Categories', icon: 'pricetags-outline', href: '/admin/products/categories', description: 'Category tree' },
+      { title: 'Cities', icon: 'business-outline', href: '/admin/products/cities', description: 'Delivery coverage' },
+      { title: 'Brands', icon: 'storefront-outline', href: '/admin/products/brands', description: 'Product brands' },
+      // skipped: Bulk Import/Export — web page is demo UI (mock stats, simulated export)
       { title: 'Media Library (S3)', icon: 'images-outline', href: '/admin/media', description: 'Product & static assets' },
     ],
   },
