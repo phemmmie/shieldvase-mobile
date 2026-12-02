@@ -1472,3 +1472,15 @@ status tabs, advance/dispatch/cancel via vendor_update_order_status).
 exact-day date filter (`toDateString()` match) as a horizontal
 date-chip row (All dates / Today / Yesterday / last 14 days); no
 native date-picker dependency required.
+
+### Session VENDOR-4 — remaining pages audit + copy parity
+
+**Audit vs web views:** group-buy / price-lock tabs (Active/Completed/
+Expired) already parity; inventory, product-categories, shipping-partners,
+storefront, invoices, messages, settings headers already parity.
+Fixed: `/vendor/rfq` + `/vendor/analytics` subtitles to web verbatim.
+**Known remaining structural work:** refer-earn 6 tabs
+(overview/links/buyers/vendors/wallet/history), rfq 5 tabs
+(discover/invited/active/submitted/won), analytics 4 tabs
+(overview/products/sales/customers), settlements group-buy/price-lock
+split, product-management tab suite — queued for next sessions.

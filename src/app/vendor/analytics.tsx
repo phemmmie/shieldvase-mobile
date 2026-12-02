@@ -43,7 +43,7 @@ export default function VendorAnalyticsScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: 'Analytics' }} />
       <Text style={styles.title}>Analytics</Text>
-      <Text style={styles.subtitle}>View sales performance</Text>
+      <Text style={styles.subtitle}>View sales performance, inventory levels, customer activity, and more in one place</Text>
 
       <View style={styles.statGrid}>
         <StatCard label="Total products" value={String(stats?.totalProducts ?? 0)} icon="cube-outline" tone={colors.primary} />

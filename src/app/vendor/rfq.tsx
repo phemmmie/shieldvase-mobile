@@ -37,7 +37,7 @@ export default function VendorRfqScreen() {
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
       <Stack.Screen options={{ title: 'RFQ Management' }} />
       <Text style={styles.title}>RFQ Management</Text>
-      <Text style={styles.subtitle}>Handle quote requests assigned to you</Text>
+      <Text style={styles.subtitle}>Bid on RFQs that match your product categories</Text>
 
       {rfqs.length === 0 ? (
         <EmptyState title="No RFQs" hint="Quote requests matched to your products appear here." />
