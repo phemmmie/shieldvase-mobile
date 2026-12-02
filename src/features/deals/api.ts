@@ -72,7 +72,7 @@ export type PriceLock = {
   status: string;
   product: DealProduct | null;
   unified_product_id: string | null;
-  participants: { sme_id: string; locked_quantity: number }[];
+  participants: { sme_id: string; locked_quantity: number; status?: string; payment_status?: string }[];
 };
 
 const GB_SELECT = `
@@ -84,7 +84,7 @@ const GB_SELECT = `
 const PL_SELECT = `
   *,
   vendor_products!inner(unified_product_id, unified_products!unified_product_id(name, slug, images)),
-  price_lock_participants!left(sme_id, locked_quantity)
+  price_lock_participants!left(sme_id, locked_quantity, status, payment_status)
 `;
 
 const mapGroupBuy = (g: any): GroupBuy => ({

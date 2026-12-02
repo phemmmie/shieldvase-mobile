@@ -1353,3 +1353,31 @@ reference") over the existing functional wishlist content — real
 stock-alert, notes, remove) instead of web's placeholder. Shared
 `SavedProductsScreen` gained a `hideHeader` prop so the SME page can
 show the page-level header without duplicating "Your Wishlist".
+
+### Session SME-7 — `/sme/group-buy` + `/sme/price-lock` parity
+
+#### Prompt 8
+
+> now let us proceed with the next page - http://localhost:8081/sme//sme/group-buy AND http://localhost:8081/sme/price-lock pages and do even better revamp and optimisation on mobile first experience, useability, revamp and optimisation — REMEMBER THAT WE ARE NOT ADDING A NEW STRUCTURE/FUNCTIONALITY ... ENSURE THAT YOU DO NOT USE DUMMY DATA WHATSOEVER AND ALL DATA IS FROM THE DATABASE
+
+**Intent:** port web `/sme/group-buy` (`views/sme/GroupBuy.tsx`) and
+`/sme/price-lock` (`views/sme/PriceLock.tsx`) — the deal **management**
+hubs; the routes were wrongly rendering the marketing landers.
+**Outcome:**
+- `src/features/sme/group-buy.tsx` (`SmeGroupBuyScreen`): "Group Buy
+  Management" + tabs Active/Joined/Expired/Completed. Active = all live
+  `group_buys` (image, title+share, product, strikethrough→group price,
+  %OFF, quantity progress bar + remaining, end date, participants,
+  location, Join/View → deal routes). Joined/Expired/Completed from real
+  `group_buy_participants` rows (your-quantity badge, delivery address,
+  joined date, group price → View Details).
+- `src/features/sme/price-lock.tsx` (`SmePriceLockScreen`): "Price Lock
+  Management" + `PaymentReminderBanner` (deposit_paid participants on
+  live locks → amber "N% Deposit Paid — balance due" + Pay Balance →
+  join/resume flow) + tabs Active Deals / My Locks / Completed /
+  Expired. My Locks adds the web stats strip (Locks / Units / Value /
+  Savings) and per-lock payment-state badges + expiry countdown +
+  Pay Balance when deposit_paid & live. Completed = fully_paid;
+  Expired = lock expired/past end_date. `PL_SELECT` extended with
+  participant status/payment_status for the verified-lockers count.
+  `react-hooks/purity` fix: `Date.now()` via lazy `useState` init.
