@@ -1,5 +1,5 @@
-import React, { useMemo } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack } from 'expo-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -10,10 +10,19 @@ import { EmptyState, LoadingState } from '@/components/States';
 import { Button } from '@/components/Button';
 import { useToast } from '@/components/Toast';
 import { formatNaira } from '@/utils/money';
-import { colors, spacing, typography } from '@/theme';
+import { colors, radius, spacing, typography } from '@/theme';
 
 // Web parity: views/vendor/RFQ.tsx — rfq_assignments list (accept/decline),
 // matched RFQs via rfqs_matching_vendor RPC, vendor's existing quotation.
+type TabKey = 'discover' | 'invited' | 'active' | 'submitted' | 'won';
+const TABS: { key: TabKey; label: string }[] = [
+  { key: 'discover', label: 'Discover' },
+  { key: 'invited', label: 'Invited' },
+  { key: 'active', label: 'Active' },
+  { key: 'submitted', label: 'My Bids' },
+  { key: 'won', label: 'Won' },
+];
+
 export default function VendorRfqScreen() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -31,6 +40,26 @@ export default function VendorRfqScreen() {
     onError: (e: any) => show('error', e?.message || 'Failed to respond'),
   });
 
+  const [tab, setTab] = useState<TabKey>('discover');
+
+  // Web parity: same five buckets as views/vendor/Rfq.tsx `filtered()`
+  const filtered = (key: TabKey) => {
+    if (key === 'discover') return rfqs.filter((r) => !r.assignment_id && !r.my_quote);
+    if (key === 'invited') return rfqs.filter((r) => ['invited', 'pending'].includes(r.assignment_status ?? ''));
+    if (key === 'active') return rfqs.filter((r) => r.assignment_status === 'accepted' && r.status === 'open');
+    if (key === 'submitted') return rfqs.filter((r) => !!r.my_quote);
+    if (key === 'won')
+      return rfqs.filter(
+        (r) => r.my_quote && ['awarded', 'won'].includes(r.my_quote.status ?? ''),
+      );
+    return rfqs;
+  };
+  const list = [...filtered(tab)].sort(
+    (a, b) =>
+      (a.my_quote ? Number(a.my_quote.total_amount) : Infinity) -
+      (b.my_quote ? Number(b.my_quote.total_amount) : Infinity),
+  );
+
   if (query.isLoading) return <LoadingState label="Loading RFQs…" />;
 
   return (
@@ -39,10 +68,24 @@ export default function VendorRfqScreen() {
       <Text style={styles.title}>RFQ Management</Text>
       <Text style={styles.subtitle}>Bid on RFQs that match your product categories</Text>
 
-      {rfqs.length === 0 ? (
-        <EmptyState title="No RFQs" hint="Quote requests matched to your products appear here." />
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabRow}>
+        {TABS.map((t) => (
+          <Pressable
+            key={t.key}
+            onPress={() => setTab(t.key)}
+            style={[styles.tabChip, tab === t.key && styles.tabChipActive]}
+          >
+            <Text style={[styles.tabChipText, tab === t.key && styles.tabChipTextActive]}>
+              {t.label} ({filtered(t.key).length})
+            </Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+
+      {list.length === 0 ? (
+        <EmptyState title="No RFQs" hint="No RFQs in this category." />
       ) : (
-        rfqs.map((r) => (
+        list.map((r) => (
           <View key={r.rfq_id} style={styles.card}>
             <View style={styles.cardTop}>
               <Text style={styles.cardTitle} numberOfLines={1}>
@@ -59,7 +102,7 @@ export default function VendorRfqScreen() {
                 Your quote: {formatNaira(r.my_quote.total_amount)} · {r.my_quote.status}
               </Text>
             ) : null}
-            {r.assignment_status === 'pending' && r.assignment_id ? (
+            {['invited', 'pending'].includes(r.assignment_status ?? '') && r.assignment_id ? (
               <View style={styles.actions}>
                 <Button
                   title="Accept"
@@ -103,4 +146,17 @@ const styles = StyleSheet.create({
   meta: { ...typography.caption, color: colors.textMuted, marginTop: spacing.sm },
   quote: { ...typography.caption, color: colors.primary, marginTop: 4 },
   actions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
+  tabRow: { gap: spacing.sm, paddingVertical: spacing.sm },
+  tabChip: {
+    paddingVertical: 6,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  tabChipActive: { backgroundColor: colors.primary, borderColor: colors.primary },
+  tabChipText: { ...typography.caption, color: colors.textMuted },
+  tabChipTextActive: { color: colors.textOnPrimary, fontWeight: '600' },
 });
+

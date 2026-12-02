@@ -1494,3 +1494,13 @@ link + copy/share; Buyer referrals — referred orders; Vendor
 referrals — vendors assigned to user; Reward wallet — wallet balances;
 Reward history — rewards list). `fetchVendorReferral` extended with
 the vendor_profiles query (web parity). All real DB data.
+
+### Session VENDOR-6 — `/vendor/rfq` 5-tab parity
+
+**Intent:** port web `views/vendor/Rfq.tsx` tab structure — was a flat
+assignment list.
+**Outcome:** 5 tabs with live counts matching web's `filtered()`
+buckets — **Discover** (auto-matched, no assignment/quote),
+**Invited** (invited/pending w/ Accept-Decline), **Active** (accepted
++ rfq open), **My Bids** (has quote), **Won** (awarded quote). Price
+sort on bid tabs; tab labels carry web's counts.
