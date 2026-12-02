@@ -492,7 +492,7 @@ export async function fetchVendorReferral(userId: string) {
     .maybeSingle();
   const code: any = refCode || null;
 
-  const [clicks, orders, rewards, wallets] = await Promise.all([
+  const [clicks, orders, rewards, wallets, vendors] = await Promise.all([
     code
       ? supabase.from('referral_clicks' as any).select('*').eq('code', code.code)
       : Promise.resolve({ data: [] as any[] }),
@@ -508,6 +508,10 @@ export async function fetchVendorReferral(userId: string) {
       .or(`referrer_user_id.eq.${userId},vendor_id.eq.${userId}`)
       .order('created_at', { ascending: false }),
     supabase.from('reward_wallets' as any).select('*').eq('user_id', userId),
+    supabase
+      .from('vendor_profiles')
+      .select('user_id, vendor_id, verification_status, created_at')
+      .eq('assigned_bizdev_id', userId),
   ]);
 
   return {
@@ -516,6 +520,7 @@ export async function fetchVendorReferral(userId: string) {
     orders: orders.data || [],
     rewards: rewards.data || [],
     wallets: wallets.data || [],
+    vendors: vendors?.data || [],
   };
 }
 

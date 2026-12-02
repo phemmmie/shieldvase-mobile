@@ -1484,3 +1484,13 @@ Fixed: `/vendor/rfq` + `/vendor/analytics` subtitles to web verbatim.
 (discover/invited/active/submitted/won), analytics 4 tabs
 (overview/products/sales/customers), settlements group-buy/price-lock
 split, product-management tab suite — queued for next sessions.
+
+### Session VENDOR-5 — `/vendor/refer-earn` 6-tab parity
+
+**Intent:** port web `views/vendor/ReferEarn.tsx` — was a flat page.
+**Outcome:** full 6-tab structure (Overview stat cards — visits/
+referred orders/rewards earned/wallet balance; My referral links —
+link + copy/share; Buyer referrals — referred orders; Vendor
+referrals — vendors assigned to user; Reward wallet — wallet balances;
+Reward history — rewards list). `fetchVendorReferral` extended with
+the vendor_profiles query (web parity). All real DB data.
