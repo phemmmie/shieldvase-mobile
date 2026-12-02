@@ -11,6 +11,7 @@ import {
 import Animated, { FadeIn, SlideInLeft, SlideOutLeft } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { usePathname, useRouter } from 'expo-router';
+import { useAuth } from '@/features/auth/AuthContext';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 
@@ -68,6 +69,13 @@ function SidebarBody({
 }) {
   const router = useRouter();
   const pathname = usePathname();
+  const { signOut } = useAuth();
+
+  const handleSignOut = async () => {
+    await signOut();
+    onNavigate?.();
+    router.replace('/(auth)/sign-in' as any);
+  };
 
   return (
     <View style={styles.sidebar}>
@@ -156,6 +164,16 @@ function SidebarBody({
             </Pressable>
           </View>
         )}
+
+        {/* Sign out — lives in the top-nav user menu on web; the
+            sidebar is the right home for it on mobile. */}
+        <Pressable
+          style={[styles.signOutRow, collapsed && { justifyContent: 'center', paddingHorizontal: 0 }]}
+          onPress={handleSignOut}
+        >
+          <Ionicons name="log-out-outline" size={18} color={colors.destructive} />
+          {!collapsed && <Text style={styles.signOutText}>Sign Out</Text>}
+        </Pressable>
       </View>
     </View>
   );
@@ -315,6 +333,18 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   helpTitle: { ...typography.bodyStrong, color: colors.text },
+  signOutRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    borderRadius: radius.md,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
+  },
+  signOutText: { ...typography.bodyStrong, color: colors.destructive },
   helpText: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
   helpLink: { flexDirection: 'row', alignItems: 'center', gap: 2, marginTop: spacing.sm },
   helpLinkText: { ...typography.captionStrong, color: colors.primary },
