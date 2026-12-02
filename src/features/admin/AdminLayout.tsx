@@ -93,7 +93,13 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { title: 'Data Protection', icon: 'shield-checkmark-outline', href: '/admin/data-protection', description: 'Privacy requests' },
     ],
   },
-  // pending: smes group — All SMEs /admin/smes, Performance /admin/smes/performance
+  {
+    key: 'smes', label: 'SMEs Management', icon: 'business-outline',
+    items: [
+      { title: 'All SMEs', icon: 'business-outline', href: '/admin/smes', description: 'SME directory' },
+      { title: 'Performance Monitoring', icon: 'pulse-outline', href: '/admin/smes/performance', description: 'Growth & health' },
+    ],
+  },
   {
     key: 'orders', label: 'Orders & Transactions', icon: 'cart-outline',
     items: [
@@ -108,7 +114,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     key: 'logistics', label: 'Logistics Network', icon: 'bus-outline',
     items: [
       { title: 'Logistics Companies', icon: 'bus-outline', href: '/admin/logistics', description: 'Registered companies' },
-      // pending: Partner Connections /admin/logistics/partners
+      { title: 'Partner Connections', icon: 'people-outline', href: '/admin/logistics/partners', description: 'By onboarding BizDev' },
       { title: 'Tracking & Routes', icon: 'navigate-outline', href: '/admin/logistics-tracking', description: 'Live deliveries' },
       { title: 'Issues & Complaints', icon: 'alert-circle-outline', href: '/admin/logistics-issues', description: 'Logistics escalations' },
     ],
