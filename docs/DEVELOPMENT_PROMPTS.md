@@ -1443,3 +1443,22 @@ routing, collapsible sidebar, dynamic content, web-parity design.
   `vendor` group header (was showing raw "vendor" title).
 - All 16 web vendor routes already existed on mobile — they now render
   inside the shell.
+
+### Session VENDOR-2 — `/vendor/dashboard` content parity
+
+#### Prompt 11
+
+> please proceed with other pages of the vendor dashboard, the same way we executed for the SME dashboard step by step
+
+**Intent:** port web `views/vendor/Dashboard.tsx` — stats grid +
+DashboardTabs (Overview/Orders/Inventory/Notifications) — into the new
+vendor shell.
+**Outcome:** `src/app/vendor/dashboard.tsx` restructured: keeps greeting
++ privacy notice + 4-stat grid w/ MoM change note, adds the web's 4-tab
+layout — **Overview** (Recent Orders top-3 + View All, Inventory Alerts
+from real low/out-of-stock rows, Stock Performance counts); **Orders**
+(full order list → /vendor/orders); **Inventory** (product rows w/
+stock-status badges + web's Reserved/Available footnote);
+**Notifications** (real `notifications` rows, type icons, "New" badge).
+Removed the pre-shell LinkRow menu (now redundant — the sidebar covers
+navigation). Reuses `useVendorInventory` + `useNotifications`.
