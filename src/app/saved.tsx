@@ -18,7 +18,7 @@ import { ScreenColumn } from '@/components/Responsive';
 // Mirrors web components/orders/WishlistContent.tsx: header, Individual/Bulk
 // tabs, search, card grid with add-to-cart, stock alert and per-item notes.
 
-export default function SavedProductsScreen() {
+export default function SavedProductsScreen({ hideHeader = false }: { hideHeader?: boolean }) {
   const router = useRouter();
   const { session } = useAuth();
   const { show } = useToast();
@@ -90,6 +90,7 @@ export default function SavedProductsScreen() {
       ) : (
         <ScreenColumn pad={false} style={{ flex: 1 }}>
           {/* Header — web parity */}
+          {!hideHeader && (
           <View style={styles.header}>
             <View style={styles.headerIcon}>
               <Ionicons name="heart" size={20} color={colors.primary} />
@@ -101,6 +102,7 @@ export default function SavedProductsScreen() {
               </Text>
             </View>
           </View>
+          )}
 
           {/* Tabs — Individual / Bulk (web parity) */}
           <View style={styles.tabs}>

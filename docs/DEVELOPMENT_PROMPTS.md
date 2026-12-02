@@ -1335,3 +1335,21 @@ lines, current-step ring), product name, `#order_number • date`, total,
 and tracking-number / ETA / carrier badges → tap opens `/order/[id]`.
 List query mirrors web: sme orders in shipment statuses, limit 20, 30s
 refetch.
+
+### Session SME-6 — `/sme/saved` parity
+
+#### Prompt 7
+
+> now let us proceed with the next page - http://localhost:8081/sme/saved and do even better revamp and optimisation on mobile first experience, useability, revamp and optimisation — REMEMBER THAT WE ARE NOT ADDING A NEW STRUCTURE/FUNCTIONALITY ON THE MOBILE APPLICATION WE ARE IMPROVING WHAT IS ALREADY EXISTING ON THE shieldvase-marketplace application in terms of design, useability, better experiience, etc — ENSURE THAT YOU DO NOT USE DUMMY DATA WHATSOEVER AND ALL DATA IS FROM THE DATABASE
+
+**Intent:** port web `/sme/saved` — but the web page itself
+(`views/sme/Saved.tsx`) is a **"Coming Soon" blur placeholder** while the
+real saved-products feature lives in `components/orders/WishlistContent.tsx`.
+The mobile already had a working WishlistContent port.
+**Outcome:** `/sme/saved` now renders the web page's real header ("Saved
+Items" + "Manage your saved products and track items for future
+reference") over the existing functional wishlist content — real
+`saved_products` data (Individual/Bulk tabs, search, add-to-cart,
+stock-alert, notes, remove) instead of web's placeholder. Shared
+`SavedProductsScreen` gained a `hideHeader` prop so the SME page can
+show the page-level header without duplicating "Your Wishlist".
