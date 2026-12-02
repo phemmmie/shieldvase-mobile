@@ -17,15 +17,31 @@ const STATUS_TABS = ['all', 'pending', 'processing', 'shipped', 'delivered', 'ca
 // Web parity: app/(dashboard)/admin/orders — full order directory with
 // search + status filter; rows drill into the shared order detail route.
 // Row actions mirror web's OrderEditDialog / OrderNotifyDialog.
-export default function AdminOrdersScreen() {
+// `fixedStatuses` scopes the directory to a subset — used by the web-parity
+// /admin/orders/active|completed|canceled pages (views/admin/orders/*).
+export type AdminOrdersScreenProps = {
+  fixedStatuses?: readonly string[];
+  title?: string;
+  subtitle?: string;
+};
+
+export default function AdminOrdersScreen({ fixedStatuses, title, subtitle }: AdminOrdersScreenProps = {}) {
   const ordersQuery = useAdminOrders();
   const [search, setSearch] = useState('');
-  const [tab, setTab] = useState<(typeof STATUS_TABS)[number]>('all');
+  const [tab, setTab] = useState<string>('all');
   const [actionOrder, setActionOrder] = useState<AdminOrder | null>(null);
   const [editOrder, setEditOrder] = useState<AdminOrder | null>(null);
   const [notifyOrder, setNotifyOrder] = useState<AdminOrder | null>(null);
 
-  const orders = useMemo(() => ordersQuery.data ?? [], [ordersQuery.data]);
+  const scoped = useMemo(() => {
+    const all = ordersQuery.data ?? [];
+    return fixedStatuses ? all.filter((o) => fixedStatuses.includes(o.status)) : all;
+  }, [ordersQuery.data, fixedStatuses]);
+  const tabs = useMemo(
+    () => (fixedStatuses ? (['all', ...fixedStatuses] as const) : STATUS_TABS),
+    [fixedStatuses],
+  );
+  const orders = scoped;
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return orders.filter((o) => {
@@ -50,9 +66,9 @@ export default function AdminOrdersScreen() {
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Stack.Screen options={{ title: 'Admin · Orders' }} />
-      <Text style={styles.title}>Orders</Text>
-      <Text style={styles.subtitle}>{orders.length} orders across the platform</Text>
+      <Stack.Screen options={{ title: title ?? 'Admin · Orders' }} />
+      <Text style={styles.title}>{title ?? 'Orders'}</Text>
+      <Text style={styles.subtitle}>{subtitle ?? `${orders.length} orders across the platform`}</Text>
 
       <View style={styles.searchBox}>
         <Ionicons name="search-outline" size={16} color={colors.textFaint} />
@@ -66,7 +82,7 @@ export default function AdminOrdersScreen() {
       </View>
 
       <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabs}>
-        {STATUS_TABS.map((t) => (
+        {tabs.map((t) => (
           <Pressable key={t} style={[styles.tab, tab === t && styles.tabActive]} onPress={() => setTab(t)}>
             <Text style={[styles.tabText, tab === t && styles.tabTextActive]}>
               {t === 'all' ? `All (${orders.length})` : `${t} (${counts.get(t) || 0})`}

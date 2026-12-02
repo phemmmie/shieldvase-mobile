@@ -97,8 +97,10 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
   {
     key: 'orders', label: 'Orders & Transactions', icon: 'cart-outline',
     items: [
-      { title: 'Active Orders', icon: 'basket-outline', href: '/admin/orders', description: 'Orders in flight' },
-      // pending: /admin/orders/active|completed|canceled (status-filtered pages)
+      { title: 'All Orders', icon: 'basket-outline', href: '/admin/orders', description: 'Full order directory' },
+      { title: 'Active Orders', icon: 'basket-outline', href: '/admin/orders/active', description: 'Orders in flight' },
+      { title: 'Completed Orders', icon: 'checkmark-circle-outline', href: '/admin/orders/completed', description: 'Delivered orders' },
+      { title: 'Canceled Orders', icon: 'close-circle-outline', href: '/admin/orders/canceled', description: 'Cancelled & refunded' },
       { title: 'Disputes', icon: 'warning-outline', href: '/admin/disputes', description: 'Dispute resolution' },
     ],
   },
