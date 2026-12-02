@@ -291,12 +291,30 @@ export async function fetchPendingApplications(bizdevId: string) {
   return data || [];
 }
 
+export interface BizDevVendorProduct {
+  id: string;
+  vendorId: string;
+  name: string;
+  image: string | null;
+  price: number | null;
+  priceUnit: string | null;
+  stockQuantity: number | null;
+  status: string | null;
+  createdAt: string;
+  vendorSku: string | null;
+  minOrderQuantity: number | null;
+  leadTimeDays: number | null;
+  manufacturer: string | null;
+  totalPriceLockQuantity: number | null;
+  categorySlug: string | null;
+}
+
 // Web parity: useBizDevVendorProducts — vendor_products across assigned vendors.
-export async function fetchBizDevVendorProducts(vendorUserIds: string[]) {
+export async function fetchBizDevVendorProducts(vendorUserIds: string[]): Promise<BizDevVendorProduct[]> {
   if (vendorUserIds.length === 0) return [];
   const { data, error } = await supabase
     .from('vendor_products')
-    .select('id, vendor_id, price, price_unit, stock_quantity, status, created_at, unified_products!unified_product_id(name, images)')
+    .select('id, vendor_id, price, price_unit, stock_quantity, status, created_at, vendor_sku, min_order_quantity, lead_time_days, manufacturer, total_price_lock_quantity, unified_products!unified_product_id(name, images, categories(slug))')
     .in('vendor_id', vendorUserIds)
     .order('created_at', { ascending: false });
   if (error) throw error;
@@ -310,5 +328,59 @@ export async function fetchBizDevVendorProducts(vendorUserIds: string[]) {
     stockQuantity: p.stock_quantity,
     status: p.status,
     createdAt: p.created_at,
+    vendorSku: p.vendor_sku,
+    minOrderQuantity: p.min_order_quantity,
+    leadTimeDays: p.lead_time_days,
+    manufacturer: p.manufacturer,
+    totalPriceLockQuantity: p.total_price_lock_quantity,
+    categorySlug: p.unified_products?.categories?.slug ?? null,
   }));
+}
+
+// Web parity: DeleteProductDialog — soft delete sets status='inactive'.
+export async function deactivateVendorProduct(vendorProductId: string) {
+  const { error } = await supabase
+    .from('vendor_products')
+    .update({ status: 'inactive', updated_at: new Date().toISOString() })
+    .eq('id', vendorProductId);
+  if (error) throw error;
+}
+
+// Web parity: useDeleteVendorProduct — hard delete is refused when the
+// listing has order history (order_items.product_id).
+export async function deleteVendorProduct(vendorProductId: string) {
+  const { data: existingOrders, error: checkError } = await supabase
+    .from('order_items')
+    .select('id')
+    .eq('product_id', vendorProductId)
+    .limit(1);
+  if (checkError) throw checkError;
+  if (existingOrders && existingOrders.length > 0) {
+    throw new Error(
+      "This listing has order history and can't be deleted. Use Deactivate instead to remove it from your active catalog.",
+    );
+  }
+  const { error } = await supabase.from('vendor_products').delete().eq('id', vendorProductId);
+  if (error) throw error;
+}
+
+// Web parity: EditProductModal — bizdev edits catalog data, never price.
+export async function updateBizDevVendorProduct(
+  vendorProductId: string,
+  patch: {
+    vendor_sku?: string | null;
+    price_unit?: string;
+    stock_quantity?: number;
+    total_price_lock_quantity?: number | null;
+    min_order_quantity?: number;
+    lead_time_days?: number;
+    status?: string;
+    manufacturer?: string | null;
+  },
+) {
+  const { error } = await supabase
+    .from('vendor_products')
+    .update({ ...patch, updated_at: new Date().toISOString() })
+    .eq('id', vendorProductId);
+  if (error) throw error;
 }

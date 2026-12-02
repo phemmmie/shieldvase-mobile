@@ -28,7 +28,9 @@ export default function AddVendorProductScreen() {
   const [stockQuantity, setStockQuantity] = useState('');
   const [minOrderQuantity, setMinOrderQuantity] = useState('');
   const [leadTimeDays, setLeadTimeDays] = useState('');
+  const [priceLockQty, setPriceLockQty] = useState('');
   const [manufacturer, setManufacturer] = useState('');
+  const [brandName, setBrandName] = useState('');
   const [availableLocations, setAvailableLocations] = useState('');
 
   const vendors = useMemo(() => vendorsQuery.data ?? [], [vendorsQuery.data]);
@@ -47,28 +49,61 @@ export default function AddVendorProductScreen() {
     },
   });
 
+  // Web parity: AddVendorProduct filters the unified catalog by category.
+  const [categoryFilter, setCategoryFilter] = useState<string>('all');
+  const categoriesQuery = useQuery({
+    queryKey: ['categories-for-bizdev-add'],
+    queryFn: async () => {
+      const { data, error } = await supabase.from('categories').select('id, name');
+      if (error) throw error;
+      return data || [];
+    },
+  });
+  const categoryNames = useMemo(() => {
+    const map = new Map<string, string>();
+    (categoriesQuery.data || []).forEach((c: any) => map.set(c.id, c.name));
+    return map;
+  }, [categoriesQuery.data]);
+  const categoryIds = useMemo(
+    () => [...new Set((productsQuery.data || []).map((p: any) => p.category_id).filter(Boolean))] as string[],
+    [productsQuery.data],
+  );
+
   const productResults = useMemo(() => {
     const q = productSearch.trim().toLowerCase();
-    const list = productsQuery.data || [];
-    if (q.length < 2) return [];
-    return list.filter((p: any) => p.name?.toLowerCase().includes(q)).slice(0, 20);
-  }, [productsQuery.data, productSearch]);
+    let list = productsQuery.data || [];
+    if (categoryFilter !== 'all') list = list.filter((p: any) => p.category_id === categoryFilter);
+    if (q.length < 2 && categoryFilter === 'all') return [];
+    return list.filter((p: any) => !q || p.name?.toLowerCase().includes(q)).slice(0, 20);
+  }, [productsQuery.data, productSearch, categoryFilter]);
 
   const add = useMutation({
     mutationFn: async () => {
       if (!selectedVendor || !selectedProduct) throw new Error('Missing data');
+      // Web parity: resolve brand_id from the brands table by name.
+      let brandId: string | null = null;
+      if (brandName.trim()) {
+        const { data: brand } = await supabase
+          .from('brands')
+          .select('id')
+          .ilike('name', brandName.trim())
+          .maybeSingle();
+        brandId = brand?.id ?? null;
+      }
       const { error } = await supabase.from('vendor_products').insert({
         vendor_id: selectedVendor.userId,
         unified_product_id: selectedProduct.id,
         vendor_sku: vendorSku || null,
         price_unit: priceUnit || null,
         stock_quantity: stockQuantity ? parseInt(stockQuantity) : null,
+        total_price_lock_quantity: priceLockQty ? parseInt(priceLockQty) : null,
         min_order_quantity: minOrderQuantity ? parseInt(minOrderQuantity) : null,
         lead_time_days: leadTimeDays ? parseInt(leadTimeDays) : null,
         available_locations: availableLocations
           ? availableLocations.split(',').map((l) => l.trim()).filter(Boolean)
           : null,
         manufacturer: manufacturer || null,
+        brand_id: brandId,
         status: 'pending',
       });
       if (error) {
@@ -134,6 +169,21 @@ export default function AddVendorProductScreen() {
               onChangeText={setProductSearch}
             />
           </View>
+          {categoryIds.length > 1 ? (
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chips}>
+              {['all', ...categoryIds].map((cid) => (
+                <Pressable
+                  key={cid}
+                  style={[styles.chip, categoryFilter === cid && styles.chipActive]}
+                  onPress={() => setCategoryFilter(cid)}
+                >
+                  <Text style={[styles.chipText, categoryFilter === cid && styles.chipTextActive]} numberOfLines={1}>
+                    {cid === 'all' ? 'All categories' : categoryNames.get(cid) || 'Category'}
+                  </Text>
+                </Pressable>
+              ))}
+            </ScrollView>
+          ) : null}
           {productResults.map((p: any) => (
             <Pressable key={p.id} style={styles.resultRow} onPress={() => setSelectedProduct(p)}>
               <Text style={styles.resultName} numberOfLines={1}>{p.name}</Text>
@@ -149,7 +199,9 @@ export default function AddVendorProductScreen() {
         <Field label="Price unit (e.g. bag, ton, piece)" value={priceUnit} onChange={setPriceUnit} />
         <Field label="Stock quantity" value={stockQuantity} onChange={setStockQuantity} numeric />
         <Field label="Minimum order quantity" value={minOrderQuantity} onChange={setMinOrderQuantity} numeric />
+        <Field label="Total price-lock quantity" value={priceLockQty} onChange={setPriceLockQty} numeric />
         <Field label="Lead time (days)" value={leadTimeDays} onChange={setLeadTimeDays} numeric />
+        <Field label="Brand" value={brandName} onChange={setBrandName} />
         <Field label="Manufacturer" value={manufacturer} onChange={setManufacturer} />
         <Field
           label="Available locations (comma separated)"

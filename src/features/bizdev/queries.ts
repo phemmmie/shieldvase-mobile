@@ -9,14 +9,17 @@ import {
   fetchPendingApplications,
 } from './api';
 
-export type { AssignedVendor, BizDevOrder } from './api';
+export type { AssignedVendor, BizDevOrder, BizDevVendorProduct } from './api';
 export { FULFILMENT_OPEN, IN_TRANSIT, isPaid } from './api';
 export {
   bizdevAddOrderNote,
   bizdevAdvanceFulfilment,
   bizdevFlagOrderIssue,
   bizdevUpdateOrderLogistics,
+  deactivateVendorProduct,
+  deleteVendorProduct,
   onboardLogisticsPartner,
+  updateBizDevVendorProduct,
 } from './api';
 
 export function useBizDevVendors(userId?: string) {

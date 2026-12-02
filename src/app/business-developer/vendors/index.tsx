@@ -234,7 +234,7 @@ export default function BizDevVendorsScreen() {
                       style={styles.actionBtn}
                       onPress={() => {
                         setSelected(null);
-                        router.push('/business-developer/products' as never);
+                        router.push(`/business-developer/products?vendor=${selected.userId}` as never);
                       }}
                     >
                       <Ionicons name="cube-outline" size={15} color={colors.primary} />
