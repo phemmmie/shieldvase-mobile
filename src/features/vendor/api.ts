@@ -633,7 +633,8 @@ export async function fetchVendorSettlements(userId: string): Promise<VendorSett
     id: s.id,
     amount: s.amount ?? s.total_amount ?? s.net_amount ?? 0,
     status: s.status || 'pending',
-    reference: s.reference || s.settlement_reference,
+    reference: s.reference || s.settlement_reference || s.settlement_number,
+    deal_type: s.deal_type || s.source || 'order',
     settled_at: s.settled_at || s.paid_at,
     created_at: s.created_at,
   }));
