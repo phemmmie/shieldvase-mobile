@@ -83,8 +83,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
     items: [
       { title: 'All Vendors', icon: 'people-outline', href: '/admin/vendors', description: 'Vendor directory' },
       { title: 'Suspended Vendors', icon: 'person-remove-outline', href: '/admin/suspended-vendors', description: 'Suspensions & reinstatement' },
-      // pending: Storefronts /admin/storefronts
-      { title: 'Data Protection', icon: 'lock-closed-outline', href: '/admin/data-protection', description: 'GDPR requests' },
+      { title: 'Storefronts', icon: 'storefront-outline', href: '/admin/storefronts', description: 'Approve & enquiries' },
     ],
   },
   {
@@ -117,9 +116,9 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { title: 'Partner Connections', icon: 'people-outline', href: '/admin/logistics/partners', description: 'By onboarding BizDev' },
       { title: 'Tracking & Routes', icon: 'navigate-outline', href: '/admin/logistics-tracking', description: 'Live deliveries' },
       { title: 'Issues & Complaints', icon: 'alert-circle-outline', href: '/admin/logistics-issues', description: 'Logistics escalations' },
+      { title: 'Location Optimisation', icon: 'locate-outline', href: '/admin/location-optimisation', description: 'Matching coverage' },
     ],
   },
-  // pending: Location Optimisation /admin/location-optimisation (single)
   {
     key: 'payments', label: 'Payments & Payouts', icon: 'card-outline',
     items: [
@@ -143,7 +142,9 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
   {
     key: 'deals', label: 'Deal Management', icon: 'pricetags-outline',
     items: [
-      { title: 'Deal Management', icon: 'pricetags-outline', href: '/admin/deals', description: 'Group buy & price lock' },
+      { title: 'Deal Settlements', icon: 'pricetags-outline', href: '/admin/deals', description: 'Payout eligibility' },
+      { title: 'Group Buy Management', icon: 'cart-outline', href: '/admin/deals/group-buy', description: 'Deals & participants' },
+      { title: 'Price Lock Management', icon: 'lock-closed-outline', href: '/admin/deals/price-lock', description: 'Deals & reservations' },
     ],
   },
   {
@@ -183,7 +184,10 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { title: 'Vendor Messages', icon: 'chatbubbles-outline', href: '/admin/messages', description: 'Vendor conversations' },
     ],
   },
-  // pending: rfq — RFQ Management /admin/rfq (single)
+  {
+    key: 'rfq', label: 'RFQ Management', icon: 'document-text-outline',
+    items: [{ title: 'RFQ Management', icon: 'document-text-outline', href: '/admin/rfq', description: 'Assign & award RFQs' }],
+  },
   {
     key: 'bizdev', label: 'BizDev Management', icon: 'briefcase-outline',
     items: [
@@ -193,7 +197,10 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { title: 'Activity Monitor', icon: 'map-outline', href: '/admin/bizdev/monitoring', description: 'Field activity' },
     ],
   },
-  // pending: rewards — Rewards Management /admin/rewards (single)
+  {
+    key: 'rewards', label: 'Rewards Management', icon: 'gift-outline',
+    items: [{ title: 'Rewards', icon: 'gift-outline', href: '/admin/rewards', description: 'Referral & loyalty' }],
+  },
 ];
 
 const ALL_LEAVES = ADMIN_MENU.flatMap((g) => g.items);
