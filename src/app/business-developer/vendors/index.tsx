@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  Linking,
   Modal,
   Pressable,
   ScrollView,
@@ -11,6 +12,9 @@ import {
 import { Stack, router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/features/auth/AuthContext';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/api/supabase';
+import { useToast } from '@/components/Toast';
 import { useBizDevVendors, type AssignedVendor } from '@/features/bizdev/queries';
 import { StatusBadge, formatDate } from '@/features/sme/components';
 import { EmptyState, LoadingState } from '@/components/States';
@@ -25,6 +29,72 @@ export default function BizDevVendorsScreen() {
   const [search, setSearch] = useState('');
   const [location, setLocation] = useState('all');
   const [selected, setSelected] = useState<AssignedVendor | null>(null);
+  const { show } = useToast();
+  const queryClient = useQueryClient();
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState<Record<string, string>>({});
+  const [editableFields, setEditableFields] = useState<string[]>([]);
+  const [resending, setResending] = useState(false);
+
+  // Web parity: actions on each vendor — resend activation email via the
+  // same edge function, contact via mailto, manage products link, and a
+  // permission-gated edit form (bizdev_field_permissions).
+  const resendActivation = async (v: any) => {
+    if (!v.userId) return;
+    setResending(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('resend-vendor-activation', {
+        body: { vendorUserId: v.userId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      show('success', `Activation email sent to ${v.contactEmail || 'vendor email'}`);
+    } catch (e: any) {
+      show('error', e?.message || 'Failed to send activation email');
+    } finally {
+      setResending(false);
+    }
+  };
+
+  const openEdit = async (v: any) => {
+    const { data: perms } = await (supabase.from as any)('bizdev_field_permissions')
+      .select('field_key, visible_to_bizdev');
+    const allowed = new Set(
+      (perms || []).filter((p: any) => p.visible_to_bizdev).map((p: any) => p.field_key),
+    );
+    const fields = ['business_name', 'contact_person', 'contact_phone', 'contact_email', 'business_category', 'city', 'state']
+      .filter((f) => allowed.size === 0 || allowed.has(f));
+    setEditableFields(fields);
+    setEditForm({
+      business_name: v.businessName || '',
+      contact_person: v.contactPerson || '',
+      contact_phone: v.contactPhone || '',
+      contact_email: v.contactEmail || '',
+      business_category: v.businessCategory || '',
+      city: v.city || '',
+      state: v.state || '',
+    });
+    setEditOpen(true);
+  };
+
+  const saveEdit = useMutation({
+    mutationFn: async () => {
+      const payload = Object.fromEntries(
+        editableFields.map((k) => [k, editForm[k]?.trim() || null]),
+      );
+      const { error } = await supabase
+        .from('vendor_profiles')
+        .update({ ...payload, updated_at: new Date().toISOString() } as any)
+        .eq('id', selected!.id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      show('success', 'Vendor updated successfully');
+      queryClient.invalidateQueries({ queryKey: ['bizdev-vendors'] });
+      setEditOpen(false);
+    },
+    onError: (e: any) => show('error', e?.message || 'Failed to update vendor'),
+  });
 
   const vendors = useMemo(() => query.data ?? [], [query.data]);
   const locations = useMemo(
@@ -91,7 +161,18 @@ export default function BizDevVendorsScreen() {
       ) : null}
 
       {filtered.length === 0 ? (
-        <EmptyState title="No vendors found" hint="Vendors you onboard will appear here." />
+        <View>
+          <EmptyState title="No vendors found" hint="Vendors you onboard will appear here." />
+          {!search && location === 'all' ? (
+            <Pressable
+              style={[styles.onboardBtn, { alignSelf: 'center', marginTop: spacing.sm }]}
+              onPress={() => router.push('/business-developer/vendors/onboard' as never)}
+            >
+              <Ionicons name="person-add-outline" size={16} color={colors.textOnPrimary} />
+              <Text style={styles.onboardText}>Onboard First Vendor</Text>
+            </Pressable>
+          ) : null}
+        </View>
       ) : (
         filtered.map((v) => (
           <Pressable key={v.id} style={styles.card} onPress={() => setSelected(v)}>
@@ -142,8 +223,88 @@ export default function BizDevVendorsScreen() {
                   <Detail label="Status" value={selected.verificationStatus} />
                   <Detail label="Products" value={String(selected.productCount)} />
                   <Detail label="Onboarded" value={formatDate(selected.assignedAt || selected.createdAt)} />
+
+                  {/* Web parity: row actions — edit, manage products, resend activation, contact */}
+                  <View style={styles.actionsGrid}>
+                    <Pressable style={styles.actionBtn} onPress={() => openEdit(selected)}>
+                      <Ionicons name="create-outline" size={15} color={colors.primary} />
+                      <Text style={styles.actionText}>Edit Vendor</Text>
+                    </Pressable>
+                    <Pressable
+                      style={styles.actionBtn}
+                      onPress={() => {
+                        setSelected(null);
+                        router.push('/business-developer/products' as never);
+                      }}
+                    >
+                      <Ionicons name="cube-outline" size={15} color={colors.primary} />
+                      <Text style={styles.actionText}>Manage Products</Text>
+                    </Pressable>
+                    <Pressable
+                      style={[styles.actionBtn, (resending || !selected.userId) && { opacity: 0.5 }]}
+                      disabled={resending || !selected.userId}
+                      onPress={() => resendActivation(selected)}
+                    >
+                      <Ionicons name="send-outline" size={15} color={colors.primary} />
+                      <Text style={styles.actionText}>
+                        {resending ? 'Sending…' : 'Resend Activation'}
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      style={[styles.actionBtn, !selected.contactEmail && { opacity: 0.5 }]}
+                      disabled={!selected.contactEmail}
+                      onPress={() =>
+                        Linking.openURL(
+                          `mailto:${selected.contactEmail}?subject=${encodeURIComponent('ShieldVase Marketplace — Vendor Communication')}`,
+                        )
+                      }
+                    >
+                      <Ionicons name="chatbox-outline" size={15} color={colors.primary} />
+                      <Text style={styles.actionText}>Contact Vendor</Text>
+                    </Pressable>
+                  </View>
                 </>
               ) : null}
+            </ScrollView>
+          </View>
+        </View>
+      </Modal>
+
+      {/* Web parity: EditVendorModal — fields gated by bizdev_field_permissions */}
+      <Modal visible={editOpen} animationType="slide" transparent onRequestClose={() => setEditOpen(false)}>
+        <View style={styles.sheetWrap}>
+          <View style={styles.sheet}>
+            <View style={styles.sheetHead}>
+              <Text style={styles.sheetTitle} numberOfLines={1}>Edit Vendor</Text>
+              <Pressable onPress={() => setEditOpen(false)} hitSlop={8}>
+                <Ionicons name="close" size={22} color={colors.textMuted} />
+              </Pressable>
+            </View>
+            <ScrollView>
+              {editableFields.length === 0 ? (
+                <Text style={styles.meta}>No fields are editable for your account.</Text>
+              ) : (
+                editableFields.map((key) => (
+                  <View key={key} style={styles.fieldWrap}>
+                    <Text style={styles.fieldLabel}>
+                      {key.split('_').map((w) => w[0].toUpperCase() + w.slice(1)).join(' ')}
+                    </Text>
+                    <TextInput
+                      style={styles.fieldInput}
+                      value={editForm[key] ?? ''}
+                      onChangeText={(t) => setEditForm((f) => ({ ...f, [key]: t }))}
+                      placeholderTextColor={colors.textFaint}
+                    />
+                  </View>
+                ))
+              )}
+              <Pressable
+                style={[styles.saveBtn, saveEdit.isPending && { opacity: 0.6 }]}
+                disabled={saveEdit.isPending || editableFields.length === 0}
+                onPress={() => saveEdit.mutate()}
+              >
+                <Text style={styles.saveBtnText}>{saveEdit.isPending ? 'Saving…' : 'Save Changes'}</Text>
+              </Pressable>
             </ScrollView>
           </View>
         </View>
@@ -238,4 +399,46 @@ const styles = StyleSheet.create({
   },
   detailLabel: { ...typography.caption, color: colors.textMuted },
   detailValue: { ...typography.body, color: colors.text, flex: 1, textAlign: 'right', marginLeft: spacing.md },
+  actionsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: spacing.sm,
+    marginTop: spacing.md,
+  },
+  actionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surface,
+    flexGrow: 1,
+    justifyContent: 'center',
+    minWidth: '45%',
+  },
+  actionText: { ...typography.caption, color: colors.primary, fontWeight: '600' },
+  fieldWrap: { marginTop: spacing.sm },
+  fieldLabel: { ...typography.caption, color: colors.textMuted, marginBottom: 4 },
+  fieldInput: {
+    ...typography.body,
+    color: colors.text,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    backgroundColor: colors.surface,
+  },
+  saveBtn: {
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    alignItems: 'center',
+    paddingVertical: spacing.md,
+    marginTop: spacing.lg,
+    marginBottom: spacing.md,
+  },
+  saveBtnText: { ...typography.bodyStrong, color: colors.textOnPrimary },
 });

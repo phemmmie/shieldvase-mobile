@@ -1564,3 +1564,6 @@ links updated; root header hidden for the group.
 web's empty-state CTAs ("Onboard your first vendor/partner"). Stats
 grid, month-range selector, quick actions and recent lists were
 already parity.
+
+### Part 6 — BizDev · /business-developer/vendors parity
+> "Audit /business-developer/vendors against web views/bizdev/Vendors.tsx and close the gaps: row actions (Edit Vendor, Manage Products, Resend Activation, Contact Vendor), EditVendorModal with bizdev_field_permissions gating, and the empty-state Onboard First Vendor CTA."
