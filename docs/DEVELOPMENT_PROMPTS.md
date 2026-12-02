@@ -1582,3 +1582,7 @@ already parity.
 
 ### Part 6 — BizDev · analytics + settings + help parity
 > "Analytics: 6 stats incl. Active Products + Avg Products/Vendor, category distribution, ranked top vendors. Settings: Notifications switches + Security card. Help: 'Need immediate help?' WhatsApp card (web's exact wa.me link)."
+
+### Part 7 — /admin shell + missing-route parity
+
+- Prompt: proceed with the /admin namespace — grouped expandable AdminShell mirroring web AdminSidebar menu groups (dashboard, activity & security, bot ops, products, vendors, data protection, orders, logistics, payments, analytics, deals, faq, team, guides, contact, bizdev); wide=icon rail, phones=drawer; sign-out; root header hidden for admin segment. Menu leaves only include ported routes; pending leaves appended per batch.
