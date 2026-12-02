@@ -56,6 +56,10 @@ export type RfqSummary = {
   response_count: number;
   total_items: number;
   lowest_bid: number | null;
+  slug: string | null;
+  source: string | null;
+  attachments: string[] | null;
+  items: { product_name: string | null }[];
 };
 
 const ACTIVE_QUOTE_STATUSES = ['withdrawn', 'rejected'];
@@ -83,6 +87,10 @@ export async function fetchMyRfqs(userId: string): Promise<RfqSummary[]> {
       lowest_bid: active.length
         ? Math.min(...active.map((q: any) => Number(q.total_amount)))
         : null,
+      slug: r.slug ?? null,
+      source: r.source ?? null,
+      attachments: r.attachments ?? null,
+      items: (r.rfq_items ?? []).map((i: any) => ({ product_name: i.product_name ?? null })),
     };
   });
 }

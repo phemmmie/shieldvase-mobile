@@ -1291,3 +1291,25 @@ full tracking detail panel); Wishlist pane reuses the saved screen.
 Shared order UI extracted to `src/features/sme/order-ui.tsx` (Badge,
 OrderCard, OrderDetailsSheet, tone helpers) consumed by both the
 dashboard orders section and this hub.
+
+### Session SME-4 — `/sme/rfq` parity
+
+#### Prompt 5
+
+> This is really great! I can see the phenomenal moble-first focused changes you are doing on the /sme/orders page — now let us proceed with the next page - http://localhost:8081/sme/rfq and do even better revamp and optimisation on mobile first experience, useability, revamp and optimisation — REMEMBER THAT WE ARE NOT ADDING A NEW STRUCTURE/FUNCTIONALITY ON THE MOBILE APPLICATION WE ARE IMPROVING WHAT IS ALREADY EXISTING ON THE shieldvase-marketplace application in terms of design, useability, better experiience, etc
+
+**Intent:** port web `/sme/rfq` (`views/sme/RFQ.tsx`) — the RFQ
+**management** page, not the public creation hub the mobile route was
+mistakenly rendering — with zero new functionality.
+**Outcome:** new `src/features/sme/rfq.tsx` (`SmeRfqScreen`): "Request for
+Quotes" header + "Submit and manage your RFQs from multiple suppliers" +
+"New RFQ" → `/rfq` (existing upload/create hub); `RFQTemplateDownload`
+card (dashed border, verbatim copy — Preview opens a bottom sheet with
+the 10-column sample table, XLSX/PDF downloads become a CSV template
+share since file-generation libs need native modules); `RFQTable` as
+status-filter chips (All / Submitted / Bidding / Reviewing / Awarded
+with counts) + RFQ cards (rfq_number, product details "first +N more
+items", date, quotes-received count, status badge, View/Compare Quotes
+→ `/rfq/[id]` — the existing bid-matrix/award screen — plus share-link
+copy when `slug` exists). `fetchMyRfqs` extended with slug, source,
+attachments, items for card rendering.
