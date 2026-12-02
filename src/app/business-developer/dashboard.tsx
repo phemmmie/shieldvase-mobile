@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { Stack, router } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
 import {
@@ -133,17 +134,15 @@ export default function BizDevDashboard() {
         ))}
       </View>
 
-      <View style={styles.card}>
-        <LinkRow icon="cart-outline" label="Order Management" hint="Facilitate fulfilment for your vendors" href="/business-developer/orders" />
-        <LinkRow icon="document-text-outline" label="Vendor Applications" hint="Track submissions awaiting admin review" href="/business-developer/vendors/applications" />
-        <LinkRow icon="clipboard-outline" label="Verifications" hint="Review vendor profile completeness" href="/business-developer/verifications" />
-        <LinkRow icon="help-circle-outline" label="Help & Support" hint="Guides and contact for BizDevs" href="/business-developer/help" />
-        <LinkRow icon="settings-outline" label="Settings" hint="Account settings" href="/business-developer/settings" />
-      </View>
-
       <Text style={styles.sectionTitle}>Recently Onboarded Vendors</Text>
       {recentVendors.length === 0 ? (
-        <EmptyState title="No vendors yet" hint="Vendors you onboard will appear here." />
+        <View style={styles.emptyCard}>
+          <Ionicons name="people-outline" size={36} color={colors.textFaint} />
+          <Text style={styles.emptyText}>No vendors assigned yet</Text>
+          <Pressable onPress={() => router.push('/business-developer/vendors/onboard' as never)}>
+            <Text style={styles.emptyLink}>Onboard your first vendor</Text>
+          </Pressable>
+        </View>
       ) : (
         recentVendors.map((v) => (
           <View key={v.id} style={styles.row}>
@@ -157,10 +156,21 @@ export default function BizDevDashboard() {
           </View>
         ))
       )}
+      {vendors.length > 5 && (
+        <Pressable style={styles.viewAll} onPress={() => router.push('/business-developer/vendors' as never)}>
+          <Text style={styles.emptyLink}>View all vendors →</Text>
+        </Pressable>
+      )}
 
       <Text style={styles.sectionTitle}>Recent Logistics Partners</Text>
       {recentPartners.length === 0 ? (
-        <EmptyState title="No partners yet" hint="Logistics partners you submit appear here." />
+        <View style={styles.emptyCard}>
+          <Ionicons name="bus-outline" size={36} color={colors.textFaint} />
+          <Text style={styles.emptyText}>No logistics partners yet</Text>
+          <Pressable onPress={() => router.push('/business-developer/logistics/onboard' as never)}>
+            <Text style={styles.emptyLink}>Onboard your first partner</Text>
+          </Pressable>
+        </View>
       ) : (
         recentPartners.map((p: any) => (
           <View key={p.id} style={styles.row}>
@@ -174,6 +184,34 @@ export default function BizDevDashboard() {
           </View>
         ))
       )}
+      {partners.length > 5 && (
+        <Pressable style={styles.viewAll} onPress={() => router.push('/business-developer/logistics' as never)}>
+          <Text style={styles.emptyLink}>View all partners →</Text>
+        </Pressable>
+      )}
+
+      {/* Web parity: Pending Verifications card */}
+      <Text style={styles.sectionTitle}>Pending Verifications</Text>
+      <View style={styles.verifyCard}>
+        {(pendingQuery.data?.length ?? 0) === 0 ? (
+          <View style={{ alignItems: 'center', paddingVertical: spacing.lg }}>
+            <Ionicons name="clipboard-outline" size={36} color={colors.textFaint} />
+            <Text style={styles.emptyText}>No pending verifications</Text>
+          </View>
+        ) : (
+          <>
+            <Text style={styles.rowMeta}>
+              {pendingQuery.data?.length} vendor profiles need your review
+            </Text>
+            <Pressable
+              style={styles.verifyBtn}
+              onPress={() => router.push('/business-developer/verifications' as never)}
+            >
+              <Text style={styles.verifyBtnText}>Review Verifications →</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
     </ScrollView>
   );
 }
@@ -217,4 +255,26 @@ const styles = StyleSheet.create({
   },
   rowTitle: { ...typography.bodyStrong, color: colors.text },
   rowMeta: { ...typography.caption, color: colors.textMuted, marginTop: 2 },
+  emptyCard: {
+    alignItems: 'center',
+    backgroundColor: colors.surface,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+  emptyText: { ...typography.body, color: colors.textMuted, marginTop: spacing.sm },
+  emptyLink: { ...typography.bodyStrong, color: colors.primary, marginTop: spacing.sm },
+  viewAll: { alignItems: 'center', paddingVertical: spacing.sm },
+  verifyCard: {
+    backgroundColor: colors.surface,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.md,
+  },
+  verifyBtn: { marginTop: spacing.sm },
+  verifyBtnText: { ...typography.bodyStrong, color: colors.primary },
 });
+

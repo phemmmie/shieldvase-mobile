@@ -1553,3 +1553,14 @@ Onboard Partner, Verifications, Analytics, Settings, Help & Support);
 drawer on phones / collapsible rail on wide; back nav + sign-out.
 `/business-developer` → `/business-developer/dashboard`; all role
 links updated; root header hidden for the group.
+
+### Session BIZDEV-2 — `/business-developer/dashboard` content parity
+
+**Intent:** port web `views/bizdev/Dashboard.tsx`.
+**Outcome:** aligned remaining deltas — removed redundant nav card
+(sidebar covers it), added web's third Recent-Activity card
+**Pending Verifications** ("N vendor profiles need your review" →
+/verifications), "View all vendors/partners" links when >5, and
+web's empty-state CTAs ("Onboard your first vendor/partner"). Stats
+grid, month-range selector, quick actions and recent lists were
+already parity.
