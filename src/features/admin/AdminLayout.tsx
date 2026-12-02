@@ -154,7 +154,13 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { title: 'Order Charges', icon: 'receipt-outline', href: '/admin/settings/order-charges', description: 'Fees, VAT, rules' },
     ],
   },
-  // pending: podcast group — Episodes/Add New Episode
+  {
+    key: 'podcast', label: 'Podcast', icon: 'mic-outline',
+    items: [
+      { title: 'Episodes', icon: 'list-outline', href: '/admin/podcast', description: 'All episodes' },
+      { title: 'Add Episode', icon: 'add-circle-outline', href: '/admin/podcast/new', description: 'New episode' },
+    ],
+  },
   {
     key: 'faq', label: 'FAQ Management', icon: 'help-circle-outline',
     items: [{ title: 'FAQ Management', icon: 'help-circle-outline', href: '/admin/faq', description: 'Categories & Q&A' }],
