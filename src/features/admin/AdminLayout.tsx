@@ -54,7 +54,7 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { title: 'Activity Log', icon: 'clipboard-outline', href: '/admin/activity', description: 'Admin audit trail' },
       { title: 'Order Activity', icon: 'cube-outline', href: '/admin/activity-orders', description: 'Order event stream' },
       { title: 'Users / Phone Lookup', icon: 'search-outline', href: '/admin/phone-lookup', description: 'Find user by phone' },
-      // pending: Security Logs /admin/settings/security
+      { title: 'Security Logs', icon: 'lock-closed-outline', href: '/admin/settings/security', description: 'Audit & alerts' },
     ],
   },
   {
@@ -146,7 +146,14 @@ export const ADMIN_MENU: AdminMenuGroup[] = [
       { title: 'Deal Management', icon: 'pricetags-outline', href: '/admin/deals', description: 'Group buy & price lock' },
     ],
   },
-  // pending: settings group — Profile/Roles/Order Charges/Security
+  {
+    key: 'settings', label: 'Settings & Permissions', icon: 'settings-outline',
+    items: [
+      { title: 'Profile', icon: 'person-outline', href: '/admin/settings/profile', description: 'Account & branding' },
+      { title: 'Admin Roles', icon: 'shield-outline', href: '/admin/settings/roles', description: 'Roles & permissions' },
+      { title: 'Order Charges', icon: 'receipt-outline', href: '/admin/settings/order-charges', description: 'Fees, VAT, rules' },
+    ],
+  },
   // pending: podcast group — Episodes/Add New Episode
   {
     key: 'faq', label: 'FAQ Management', icon: 'help-circle-outline',
