@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useCategories } from '@/features/catalog/queries';
+import { CategoryNavBar } from '@/components/CategoryNavBar';
 import { LoadingState } from '@/components/States';
 import { ConstructionMarketplace } from '@/features/catalog/marketplaces/Construction';
 import { PolymersMarketplace } from '@/features/catalog/marketplaces/Polymers';
@@ -86,6 +87,9 @@ export default function CategoryScreen() {
   return (
     <View style={styles.screen}>
       <Stack.Screen options={{ title: category.name }} />
+      {/* Web parity: MainNavbar rail renders under the header on every
+          page — shows the active category underline + sibling nav. */}
+      <CategoryNavBar activeSlug={category.slug} />
       <Page initialSearch={search ?? ''} />
     </View>
   );

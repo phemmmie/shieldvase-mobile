@@ -79,7 +79,10 @@ function UpdateRow() {
       <View style={styles.rowBody}>
         <Text style={styles.rowLabel}>Check for updates</Text>
         <Text style={styles.rowSub}>
-          {status || `Version ${Constants.expoConfig?.version ?? '1.0.0'}`}
+          {status ||
+            (Updates.isEnabled && Updates.updateId
+              ? `v${Constants.expoConfig?.version ?? '1.0.0'} · update ${Updates.updateId.slice(0, 8)}`
+              : `Version ${Constants.expoConfig?.version ?? '1.0.0'} (embedded build)`)}
         </Text>
       </View>
       {checking ? (

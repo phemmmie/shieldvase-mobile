@@ -7,7 +7,6 @@ import {
   Text,
   TextInput,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -21,7 +20,8 @@ import { useCategories, useFeaturedProducts } from '@/features/catalog/queries';
 import { supabase } from '@/api/supabase';
 import { ErrorState } from '@/components/States';
 import { RowSkeleton } from '@/components/Skeleton';
-import { ScreenColumn, CONTENT_MAX_WIDTH } from '@/components/Responsive';
+import { ScreenColumn } from '@/components/Responsive';
+import { CategoryNavBar } from '@/components/CategoryNavBar';
 import { colors, radius, shadows, spacing, typography } from '@/theme';
 import { formatNaira } from '@/utils/money';
 import { buildProductParam } from '@/utils/productUrl';
@@ -134,9 +134,6 @@ const useSearchPlaceholders = () =>
 export default function HomeScreen() {
   const { user } = useAuth();
   const router = useRouter();
-  const { width: windowWidth } = useWindowDimensions();
-  // Align rail content to the centered column on wide screens, page edge on phones.
-  const railPad = Math.max((windowWidth - CONTENT_MAX_WIDTH) / 2 + spacing.md, spacing.md);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const categories = useCategories();
   const featured = useFeaturedProducts();
@@ -182,33 +179,8 @@ export default function HomeScreen() {
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      {/* ── Category nav bar — mirrors MainNavbar (dark navy rail) ── */}
-      <View style={styles.catNav}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={[styles.catNavRail, { paddingHorizontal: railPad }]}
-        >
-          {(categories.data ?? []).map((c) => (
-            <Link key={c.id} href={`/category/${c.slug}`} asChild>
-              <Pressable
-                style={({ pressed }) => [styles.catNavItem, pressed && { opacity: 0.75 }]}
-              >
-                <Ionicons name="cube-outline" size={14} color="rgba(255,255,255,0.9)" />
-                <Text style={styles.catNavText}>{c.name}</Text>
-              </Pressable>
-            </Link>
-          ))}
-        </ScrollView>
-        {/* Right-edge fade — signals the rail scrolls, like the web's snap rail */}
-        <LinearGradient
-          pointerEvents="none"
-          colors={['rgba(26,31,44,0)', 'rgba(26,31,44,1)']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={styles.catNavFade}
-        />
-      </View>
+      {/* ── Category nav bar — web MainNavbar parity (reusable rail) ── */}
+      <CategoryNavBar />
 
       {/* ── WhatsApp banner — mirrors WhatsAppBotBanner ── */}
       <Pressable
@@ -660,32 +632,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FDF5E6' },
   content: { paddingBottom: spacing['4xl'] },
 
-  catNav: { backgroundColor: colors.navy },
-  catNavRail: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-  },
-  catNavFade: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    width: 40,
-  },
-  catNavItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 7,
-    borderRadius: radius.sm,
-  },
-  catNavText: {
-    ...typography.caption,
-    color: 'rgba(255,255,255,0.9)',
-    fontWeight: '500',
-  },
+
 
   whatsappStrip: {
     flexDirection: 'row',

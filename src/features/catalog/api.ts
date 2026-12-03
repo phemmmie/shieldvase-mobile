@@ -12,6 +12,7 @@ export type Category = {
   parent_id: string | null;
   main_category: string | null;
   description: string | null;
+  metadata: Record<string, any> | null;
 };
 
 export type ProductSummary = {
@@ -41,7 +42,7 @@ export type VendorOffer = {
 export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase
     .from('categories')
-    .select('id, name, slug, image, parent_id, main_category, description')
+    .select('id, name, slug, image, parent_id, main_category, description, metadata')
     .is('parent_id', null)
     .eq('is_active', true)
     .order('name');
